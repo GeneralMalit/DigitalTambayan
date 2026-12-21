@@ -1,252 +1,183 @@
 # Digital Tambayan
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.1.6-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.2.3-087EA4?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-Postgres_%2B_Realtime-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
-[![Tailwind](https://img.shields.io/badge/Tailwind-4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Gemini](https://img.shields.io/badge/Gemini-gemma--3--27b--it-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google/)
-[![Version](https://img.shields.io/badge/version-1.0.1-4c1?style=for-the-badge)](package.json#L3)
+<p>
+  <img src="docs/assets/banner.png" alt="Digital Tambayan: a hand-drawn real-time community chat with rooms, DMs, private nicknames, and an AI companion" width="100%">
+</p>
 
-Digital Tambayan is a real-time community chat app inspired by the Filipino "tambayan" concept: a shared place where people hang out, catch up, and build inside jokes.
+<p>
+  <img src="https://img.shields.io/badge/version-1.0.1-c2410c?style=flat-square" alt="version 1.0.1">
+  <img src="https://img.shields.io/badge/Next.js-16-1c1917?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React-19-087EA4?style=flat-square&logo=react&logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5">
+  <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Realtime-3FCF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase">
+  <img src="https://img.shields.io/badge/Tailwind-4-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind 4">
+  <img src="https://img.shields.io/badge/Gemini-gemma--3--27b--it-4285F4?style=flat-square&logo=google&logoColor=white" alt="Gemini gemma-3-27b-it">
+  <img src="https://img.shields.io/badge/design-Sketch-fef08a?style=flat-square&labelColor=1c1917" alt="Sketch Design">
+  <img src="https://img.shields.io/badge/license-MIT-4c1?style=flat-square" alt="MIT license">
+</p>
 
-This project is not a basic message board. It includes:
+**Digital Tambayan** is a real-time community chat app built around the Filipino *tambayan*: the shared spot where people hang out, catch up, and build inside jokes. It has DMs and group chats, role-aware room management, private per-user nicknames, profile and group photos, an admin dashboard, and a mention-triggered AI companion named **Berto**. The whole interface is drawn in a **Sketch Design** style: paper canvas, pencil borders, hard offset shadows, and handwriting fonts.
 
-- real-time DMs and group chats
-- role-aware room management (`owner`, `admin`, `member`)
-- private, per-user nicknames
-- profile and group photos with client-side crop and Supabase Storage upload
-- a mention-triggered AI companion (`@Berto`)
-- username-or-email sign-in using a server-side private lookup table
-- admin dashboard for room/user/settings moderation
+Use one place to talk, moderate, and hang out. Do not give up the details that bigger platforms get right.
 
-`package.json#version` is the single source of truth for app versioning and the footer label.
+> A message board is a place to post. **A tambayan is a place to hang out.**
 
----
+<p align="center">
+  <img src="docs/assets/dashboard.png" alt="Digital Tambayan dashboard: room list on the left, the General group chat in the middle with a Berto bot reply, and the message input below" width="96%">
+</p>
 
-## Table of Contents
-
-1. [Why this project exists](#1-why-this-project-exists)
-2. [Feature deep dive](#2-feature-deep-dive)
-3. [Architecture](#3-architecture)
-4. [Security model](#4-security-model)
-5. [Tech stack](#5-tech-stack)
-6. [Prerequisites](#6-prerequisites)
-7. [Local setup](#7-local-setup)
-8. [Environment variables](#8-environment-variables)
-9. [Database and storage setup](#9-database-and-storage-setup)
-10. [Runtime scripts](#10-runtime-scripts)
-11. [API routes](#11-api-routes)
-12. [Realtime topology](#12-realtime-topology)
-13. [Schema and RPC reference](#13-schema-and-rpc-reference)
-14. [Project structure](#14-project-structure)
-15. [Operational notes and deployment checklist](#15-operational-notes-and-deployment-checklist)
-16. [Troubleshooting](#16-troubleshooting)
-17. [Known limitations](#17-known-limitations)
-18. [Versioning and changelog notes](#18-versioning-and-changelog-notes)
-19. [License](#19-license)
+<p align="center"><sub>The dashboard. Rooms and DMs on the left, the live conversation on the right. Berto answers in blue. Your own messages are highlighter yellow.</sub></p>
 
 ---
 
-## 1. Why this project exists
+## Purpose
 
-Most chat starter projects stop at "send and receive messages." Digital Tambayan intentionally solves the next layer of complexity:
+Most chat starter projects stop at "send and receive messages." Digital Tambayan solves the next layer:
 
-- **Identity nuance:** each member can assign private nicknames to others in each room.
-- **Moderation controls:** global admins, room admins, and room owners have separate capabilities.
-- **Security hardening:** user email is removed from public profile data; username login uses private lookup and server routes.
-- **Community context:** an AI bot answers with room context and the trigger user's nickname perspective.
-- **Realtime consistency:** room list, members, message stream, nicknames, typing indicator, and photos all sync live.
+- who a person is to *you*, not only what they call themselves;
+- who can do what in a room, and who can do what everywhere;
+- how to keep email private while still allowing username sign-in;
+- how a bot can join a conversation without leaking context or keys;
+- how every part of the screen stays in sync without a refresh.
 
-This was a challenge in architectural parity: adapt enterprise-quality real-time chat features into a lightweight, open-source stack without sacrificing the reliability expected from bigger platforms.
+This is an exercise in architectural parity. It adapts the features of enterprise-quality real-time chat to a small, open-source stack without giving up reliability.
 
----
+### Core principles
 
-## 2. Feature deep dive
-
-### 2.1 Authentication and identity
-
-- Sign-up captures `email`, `password`, and `username`.
-- Sign-in accepts either email or username.
-- Username sign-in calls `POST /api/auth/sign-in`, which resolves username to email using `public.lookup_email_for_username` (service-role only).
-- Profile data is stored in `public.profiles` with fields: `id`, `username`, `avatar_url`, `is_admin`, `updated_at`.
-- Public profile email is intentionally removed by security migration.
-
-### 2.2 Chat modes
-
-- **Personal chats (DMs):**
-  - auto-created via user search or profile modal
-  - room marked with `is_personal = true`
-  - both users are equal participants (no room admin controls)
-- **Group chats:**
-  - created with optional name and selected members
-  - role system: `owner`, `admin`, `member`
-  - owner can delete the room
-  - admins/owners can add/remove members and manage admin status
-
-### 2.3 Nickname system (private perspective)
-
-- Nicknames are scoped by:
-  - room
-  - target user
-  - setter user
-- This means nicknames are **not shared globally** and **not visible to other members** by default.
-- Nickname changes sync in realtime via `room_member_nicknames` subscriptions.
-- Nicknames are used in:
-  - chat message display
-  - personal chat display names
-  - AI context formatting
-
-### 2.4 Media system (avatars and group photos)
-
-- Custom crop UI in `ImageCropModal` with:
-  - drag-to-position
-  - zoom slider
-  - circular preview
-- Final upload pipeline:
-  1. client crops to circular composition
-  2. image is normalized to `200x200` JPEG
-  3. file uploaded to Supabase Storage `avatars` bucket
-  4. public URL saved in `profiles.avatar_url` or `rooms.photo_url`
-- Photo updates propagate in realtime through room/profile subscriptions.
-
-### 2.5 Message operations
-
-- Messages stream live from Supabase Realtime.
-- UI adds temporary optimistic messages before DB confirmation.
-- Admins can clear room history via `clear_room_messages` RPC.
-- Users can delete their own messages from the UI if:
-  - deletion is enabled in `chat_settings`
-  - message age is within configured threshold (`deletion_threshold_minutes`)
-
-### 2.6 Typing indicator
-
-- Implemented with Realtime broadcast channel per room (`typing:{roomId}`).
-- `typing_start` and `typing_stop` events are sent client-to-client.
-- Idle timeout is 3 seconds to auto-clear stale typing states.
-
-### 2.7 Unread message tracking
-
-- Sidebar highlights unread rooms based on last message timestamp.
-- Read state is persisted in localStorage as `chat_last_read`.
-- Own messages do not mark a room as unread.
-
-### 2.8 AI companion: Berto
-
-- Trigger phrase: `@Berto`
-- Model: `gemma-3-27b-it`
-- Context window: last 10 messages
-- Cooldown: 10 seconds (session-based in browser storage)
-- Generation goes through secure route (`POST /api/ai/respond`) that checks:
-  - bearer token validity
-  - room membership
-- If rate-limited or failing, the app falls back to placeholder/system-style responses.
-
-### 2.9 Admin dashboard
-
-- **Room Manager**
-  - create rooms
-  - clear room messages
-  - delete group chats
-- **User Manager**
-  - delete users (calls secure admin API route)
-  - prevents self-deletion
-- **Settings Manager**
-  - enable/disable message deletion
-  - set deletion threshold (5 minutes to 1 week)
-  - listens for realtime settings updates
+1. **Identity is personal.** Each member can give private nicknames to others in each room. A nickname is scoped by room, target, and setter. Nobody else sees it.
+2. **Roles are explicit.** Global admins, room owners, room admins, and members have separate capabilities. Personal chats have no admin concept.
+3. **Secrets stay on the server.** The browser uses the anon key and RLS. The service-role key, the Gemini key, and the username-to-email lookup stay behind API routes.
+4. **Everything is live.** Messages, room list, members, nicknames, photos, settings, and typing state sync over Supabase Realtime.
+5. **It should look made by a person.** The interface is deliberately imperfect: slightly wobbly borders, paper texture, handwriting type, and margin notes. Data-dense screens (lists, inputs, admin tables) stay straight and scannable.
 
 ---
 
-## 3. Architecture
+## What is inside?
 
-### 3.1 High-level system
+Digital Tambayan is a single Next.js app. The browser talks to Supabase directly under RLS. A small set of server-only routes holds the secrets.
 
-```mermaid
-graph TD
-    U[Browser Client - Next.js App Router] --> S[(Supabase Postgres + Realtime + Storage)]
-    U --> A[/Next.js API Routes/]
-    A --> SVC[(Supabase Service Role Client)]
-    A --> G[Gemini API]
-```
+<p align="center">
+  <img src="docs/assets/stack.png" alt="Digital Tambayan architecture: the Next.js browser app, the server-only API routes, Supabase, and Gemini" width="96%">
+</p>
 
-### 3.2 Trust boundary model
-
-- **Client-side (untrusted):**
-  - uses anon key
-  - reads/writes only what RLS allows
-- **Server routes (trusted app logic):**
-  - resolve username to email
-  - verify bearer token then enforce membership/admin checks
-  - call Gemini using server-side key
-  - call Supabase Admin API for user deletion
-- **Database (source of truth):**
-  - RLS policies enforce membership and admin constraints
-  - private schema stores login mapping
-
-### 3.3 Data flow examples
-
-- **Normal message send:** UI -> `messages` insert -> realtime fan-out -> all room members.
-- **AI response:** mention detected -> context built -> `/api/ai/respond` -> Gemini -> bot message insert.
-- **Username sign-in:** identifier username -> `/api/auth/sign-in` -> private lookup -> Supabase signInWithPassword -> session returned.
-
----
-
-## 4. Security model
-
-### 4.1 What is protected
-
-- `private.user_login_emails` is not browser-readable.
-- `profiles.is_admin` self-escalation is blocked by trigger.
-- `rooms`, `room_members`, and `messages` are membership-scoped by RLS.
-- `chat_settings` update/insert is global-admin scoped.
-- privileged actions moved behind server routes:
-  - username login lookup
-  - Gemini proxy
-  - auth user deletion
-
-### 4.2 Important caveat
-
-The message deletion time limit is currently enforced in the UI. Database policy allows users to delete their own messages regardless of age unless you add stricter SQL policy logic.
-
----
-
-## 5. Tech stack
-
-| Layer | Technology | Notes |
+| Layer | Function | Location |
 |---|---|---|
-| Frontend | Next.js 16 (App Router) + React 19 | Single-page chat UX with client hooks |
-| Language | TypeScript | Typed services and data contracts |
-| Styling | Tailwind CSS 4 | Utility-first dark UI |
-| Data/Auth | Supabase Postgres + Auth | RLS-enabled schema |
-| Realtime | Supabase Realtime | Table changes + broadcast typing |
-| Storage | Supabase Storage | Public avatar/group photos |
-| AI | Gemini (`gemma-3-27b-it`) | Mention-triggered bot replies |
+| **App shell** | Auth gate, landing page, dashboard entry, root layout, fonts, version footer | `src/app/` |
+| **UI components** | Dashboard orchestrator, chat, sidebar, members panel, modals, admin panels, auth form | `src/components/` |
+| **Hooks** | Message history with realtime sync, typing broadcast and state | `src/hooks/` |
+| **Services** | Auth flows, chat and realtime subscriptions, admin operations, image processing and upload, AI route wrapper | `src/lib/` |
+| **API routes** | Username sign-in, membership-checked AI proxy, admin user deletion | `src/app/api/` |
+| **Supabase clients** | Browser singleton (anon key) and server service-role client | `src/utils/supabase/` |
+| **Database** | Schema, RPC functions, RLS, security hardening | `supabase/migrations/` |
+| **Design preview** | In-memory fake Supabase so the real UI runs with no backend and no login | `src/preview/`, `scripts/dev-preview.mjs` |
 
 ---
 
-## 6. Prerequisites
+## Features
 
-- Node.js 18+ (Node 20+ recommended)
-- npm
-- Supabase project
-- Gemini API key (for AI route)
+### 1. Chat rooms and DMs
+
+- **Personal chats (DMs).** Created from user search or from a profile modal. The room is marked `is_personal = true`. Both people are equal participants, with no room admin controls.
+- **Group chats.** Created with an optional name and selected members. Roles are `owner`, `admin`, and `member`. The owner can delete the room. Admins and owners add and remove members and manage admin status. Any member can rename the room.
+- **Live message stream.** Messages arrive from Supabase Realtime. The UI adds a temporary optimistic message before the database confirms it.
+- **Unread tracking.** The sidebar highlights rooms with newer messages than you have read. Read state lives in `localStorage` as `chat_last_read`. Your own messages never mark a room unread.
+- **Typing indicator.** A Realtime broadcast channel per room (`typing:{roomId}`) carries `typing_start` and `typing_stop`. A 3-second idle timeout clears stale state.
+- **Message deletion.** Users delete their own messages when deletion is enabled in `chat_settings` and the message is inside the configured age threshold. Admins can clear a room's history through the `clear_room_messages` RPC.
+
+### 2. Private nicknames
+
+- Nicknames are scoped by **room**, **target user**, and **setter user**. They are not global and are not visible to other members.
+- They appear in chat messages, personal chat display names, and the context sent to the AI.
+- Changes sync live through `room_member_nicknames` subscriptions.
+
+### 3. Photos
+
+- A custom crop modal (`ImageCropModal`) offers drag-to-position, a zoom slider, and a circular preview.
+- The upload pipeline crops to a circle, normalizes to a `200x200` JPEG, uploads to the Supabase Storage `avatars` bucket, and saves the public URL to `profiles.avatar_url` or `rooms.photo_url`.
+- Photo updates propagate live through room and profile subscriptions.
+
+### 4. Berto, the AI companion
+
+- **Trigger:** `@Berto` in a message.
+- **Model:** `gemma-3-27b-it` through the Gemini API.
+- **Context:** the last 10 messages, formatted with the triggering user's nicknames.
+- **Cooldown:** 10 seconds per browser session.
+- **Route:** `POST /api/ai/respond` checks the bearer token and the caller's room membership before it calls Gemini. The key never reaches the browser.
+- **Failure mode:** when rate-limited or failing, the app falls back to a placeholder reply.
+
+### 5. Admin dashboard
+
+Open Settings and choose **Admin Dashboard** (global admins only).
+
+- **Rooms.** Create rooms, clear messages, delete group chats.
+- **Users.** Delete users through the secure admin route. Self-deletion is blocked.
+- **Settings.** Turn message deletion on or off and set the threshold (5 minutes to 1 week). Changes arrive live through a `chat_settings` subscription.
+
+### 6. Authentication and identity
+
+- Sign-up captures `email`, `password`, and `username`. Sign-in accepts either email or username.
+- Username sign-in calls `POST /api/auth/sign-in`, which resolves the username through `public.lookup_email_for_username` (service-role only).
+- **GitHub OAuth** is wired through Supabase Auth. First-time GitHub users receive a temporary `pending_*` username and finish at `/auth/setup-username`. The provider setup is still in progress (see [Known limitations](#known-limitations)).
+- Profiles live in `public.profiles` (`id`, `username`, `avatar_url`, `is_admin`, `updated_at`). Email is not stored in public profile data.
+
+### 7. Sketch Design
+
+The interface follows the [Sketch Design](https://uidesignprompts.com/prompts/sketch-design) system: *looks hand-drawn, feels alive.*
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/landing.png" alt="Landing page with a hand-drawn headline, sign-in card, and a tilted chat preview with margin notes"></td>
+    <td width="50%"><img src="docs/assets/members.png" alt="Group chat panel with group name, nicknames, group photo, member rows with role tags, and add, leave, and delete actions"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Landing.</b> Tilted preview card, highlighter tag, and margin annotations.</sub></td>
+    <td align="center"><sub><b>Group panel.</b> Role tags, nickname editor, and photo block.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/create-group.png" alt="Create group chat modal with a name field, a member search, and a checkbox list"></td>
+    <td width="50%"><img src="docs/assets/admin.png" alt="Admin dashboard modal with Rooms, Users, and Settings tabs and a list of rooms with Clear Messages buttons"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Create group.</b> Sketch modal, pencil checkboxes, dashed lists.</sub></td>
+    <td align="center"><sub><b>Admin.</b> Straight, scannable rows inside a sketch frame.</sub></td>
+  </tr>
+</table>
+
+| Element | Rule |
+|---|---|
+| **Canvas** | Paper `#FAFAF5` with a fine grain. Cards on `#FFF9F0`. |
+| **Ink** | Pencil `#1C1917` for text, borders, and shadows. Graphite `#78716C` for secondary text. |
+| **Accent** | Terracotta `#C2410C` for active, destructive, and unread. Highlighter `#FEF08A` for "yours" and "new". |
+| **Borders and shadows** | 2px pencil borders, wobbly corners, hard offset shadows only. No blur, no glass, no gradients. |
+| **Washes** | Color at 20-40% opacity (yellow, sky for the bot, sage, terracotta) instead of solid fills. |
+| **Type** | **Caveat** for headings, labels, buttons, and timestamps. **Kalam** for body text, messages, and inputs. |
+| **Imperfection** | Cards, buttons, badges, and bubbles tilt by 0.25-0.6 degrees. Inputs, lists, and scroll areas never rotate. |
+| **Margin notes** | One or two per screen at most (landing, empty states). Hidden on small screens and hidden from screen readers. |
+
+The tokens and `.sketch-*` building blocks live in `src/app/globals.css`. The full contract is in [`plans/sketch-redesign.md`](plans/sketch-redesign.md).
 
 ---
 
-## 7. Local setup
+## Installation
+
+### Prerequisites
+
+- Node.js 18+ (Node 20+ recommended) and npm
+- A [Supabase](https://supabase.com/) project
+- A Gemini API key (only for Berto)
+
+### Option A: Run against Supabase
 
 ```bash
-# 1) Install dependencies
+# 1. Install dependencies
 npm install
 
-# 2) Create local env file
-# (see section 8 for exact variables)
+# 2. Create .env.local (see "Environment variables" below)
 
-# 3) Apply DB migrations to your Supabase project
+# 3. Apply the database migrations
 npx supabase db push
 
-# 4) Start dev server
+# 4. Start the dev server
 npm run dev
 ```
 
@@ -260,11 +191,9 @@ npx supabase link --project-ref <your-project-ref>
 npx supabase db push
 ```
 
----
+#### Environment variables
 
-## 8. Environment variables
-
-Create `.env.local` in project root:
+Create `.env.local` in the project root:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
@@ -278,54 +207,17 @@ GEMINI_API_KEY=your_gemini_api_key
 NEXT_PUBLIC_GEMINI_API_KEY=your_gemini_api_key
 ```
 
-### 8.1 Variable matrix
-
 | Variable | Required | Scope | Used for |
 |---|---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Client + server | Supabase client initialization |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Client + server | User-authenticated DB access |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes (for full features) | Server only | Username lookup RPC, admin operations |
-| `GEMINI_API_KEY` | Yes (for AI) | Server only | AI generation route |
-| `NEXT_PUBLIC_GEMINI_API_KEY` | Optional fallback | Public | Legacy fallback if server key missing |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Client + server | User-authenticated database access |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes, for full features | Server only | Username lookup, admin operations |
+| `GEMINI_API_KEY` | Yes, for AI | Server only | AI generation route |
+| `NEXT_PUBLIC_GEMINI_API_KEY` | Optional | Public | Legacy fallback if the server key is missing |
 
-Without `SUPABASE_SERVICE_ROLE_KEY`, username login is unavailable and admin-only server routes fail.
+> **Note:** without `SUPABASE_SERVICE_ROLE_KEY`, username sign-in is unavailable and the admin server routes fail.
 
-### 8.2 GitHub OAuth setup
-
-This app supports GitHub OAuth through Supabase Auth alongside the existing email/password flow.
-
-In GitHub Developer Settings, create an OAuth App:
-
-```text
-Homepage URL: http://127.0.0.1:3000
-Authorization callback URL: https://<project-ref>.supabase.co/auth/v1/callback
-```
-
-For local Supabase CLI auth, use:
-
-```text
-Authorization callback URL: http://localhost:54321/auth/v1/callback
-```
-
-In Supabase Dashboard > Authentication > Providers > GitHub:
-
-1. Enable GitHub.
-2. Paste the GitHub OAuth app Client ID and Client Secret.
-3. Add allowed redirect URLs for each app origin callback, for example:
-
-```text
-http://127.0.0.1:3000/auth/callback
-http://localhost:3000/auth/callback
-https://your-domain.example/auth/callback
-```
-
-First-time GitHub users receive a temporary `pending_*` username and finish setup at `/auth/setup-username`.
-
----
-
-## 9. Database and storage setup
-
-### 9.1 Migrations in this repository
+#### Migrations
 
 Applied in order:
 
@@ -336,11 +228,9 @@ Applied in order:
 5. `supabase/migrations/20260304_security_hardening.sql`
 6. `supabase/migrations/20260304_security_hardening_followup.sql`
 
-### 9.2 Manual storage bucket setup (required for photos)
+#### Storage bucket (required for photos)
 
-This project expects a public `avatars` bucket.
-
-Use Supabase SQL Editor (or migration) to set it up:
+The app expects a public `avatars` bucket. In the Supabase SQL Editor:
 
 ```sql
 insert into storage.buckets (id, name, public)
@@ -360,9 +250,9 @@ using (bucket_id = 'avatars')
 with check (bucket_id = 'avatars');
 ```
 
-The policy above is intentionally broad for development convenience. Tighten it before production if needed.
+> These policies are intentionally broad for development. Tighten them before production.
 
-### 9.3 Granting admin access to a tester account
+#### Make yourself an admin
 
 `is_admin` is profile-driven. Promote a user manually:
 
@@ -372,193 +262,272 @@ set is_admin = true
 where username = 'your_username';
 ```
 
----
+#### GitHub OAuth (optional)
 
-## 10. Runtime scripts
+In GitHub Developer Settings, create an OAuth App:
+
+```text
+Homepage URL: http://127.0.0.1:3000
+Authorization callback URL: https://<project-ref>.supabase.co/auth/v1/callback
+```
+
+For local Supabase CLI auth, use `http://localhost:54321/auth/v1/callback`.
+
+Then, in Supabase Dashboard > Authentication > Providers > GitHub:
+
+1. Enable GitHub and paste the Client ID and Client Secret.
+2. Add the app callback URLs to the allowed redirects:
+
+```text
+http://127.0.0.1:3000/auth/callback
+http://localhost:3000/auth/callback
+https://your-domain.example/auth/callback
+```
+
+### Option B: Design preview (no Supabase, no login)
+
+The preview runs the **real app** on an in-memory fake Supabase. It needs no credentials, never reads `.env.local`, and builds into its own `.next-preview/` folder, so a normal `.next/` is untouched.
 
 ```bash
-npm run dev    # start local development server
-npm run build  # production build
-npm run start  # run built app
-npm run lint   # run ESLint
+npm run dev:preview
+```
+
+Open `http://localhost:3100`.
+
+| URL | What you see |
+|---|---|
+| `/` or `/?as=admin` | The dashboard as a global admin |
+| `/?as=member` | The dashboard as a regular member (no admin features) |
+| `/?as=guest` | The signed-out landing and sign-in page |
+
+The role is remembered for the browser session (`sessionStorage`). The seed has 8 profiles, 2 DMs, 4 group chats (one with a photo, one unnamed, one with a very long name), a seeded conversation that includes Berto and system messages, private nicknames, and all three room roles. Sending a message appears live, and one fake peer shows a typing indicator shortly after a room opens.
+
+> **Limits:** state resets on a full reload. The AI route is not shimmed, so Berto shows his fallback reply. The preview exists to review the interface, not the backend.
+
+### Scripts
+
+```bash
+npm run dev          # local development server
+npm run dev:preview  # design preview on a fake Supabase (port 3100)
+npm run build        # production build
+npm run start        # run the built app
+npm run lint         # ESLint
 ```
 
 ---
 
-## 11. API routes
+## Security model
+
+- **Client (untrusted).** Uses the anon key and reads or writes only what RLS allows.
+- **Server routes (trusted app logic).** Resolve usernames to emails, verify the bearer token and enforce membership or admin checks, call Gemini with the server key, and call the Supabase Admin API for user deletion.
+- **Database (source of truth).** RLS policies enforce membership and admin constraints. A private schema holds the login mapping.
+
+What is protected:
+
+- `private.user_login_emails` is not browser-readable.
+- `profiles.is_admin` self-escalation is blocked by a trigger.
+- `rooms`, `room_members`, and `messages` are membership-scoped by RLS.
+- `chat_settings` writes are global-admin scoped.
+- Username login lookup, the Gemini proxy, and auth user deletion are behind server routes.
+
+> **Caveat:** the message deletion time limit is enforced in the UI. The database policy lets users delete their own messages regardless of age unless you add stricter SQL.
+
+### Data flow examples
+
+- **Send a message:** UI inserts into `messages`, Realtime fans out to all room members.
+- **Ask Berto:** mention detected, context built, `/api/ai/respond` checks membership, Gemini replies, the bot message is inserted.
+- **Sign in by username:** `/api/auth/sign-in` looks up the email privately, calls `signInWithPassword`, and returns the session.
+
+---
+
+## API routes
 
 | Method | Route | Auth required | Purpose |
 |---|---|---|---|
-| `POST` | `/api/auth/sign-in` | No bearer token; credentials required | Sign in using email or username |
-| `POST` | `/api/ai/respond` | Yes (`Authorization: Bearer <access_token>`) | Membership-validated AI response generation |
-| `DELETE` | `/api/admin/users/[userId]` | Yes + requester must be global admin | Delete auth user account securely |
+| `POST` | `/api/auth/sign-in` | Credentials, no bearer token | Sign in with email or username |
+| `POST` | `/api/ai/respond` | `Authorization: Bearer <access_token>` | Membership-validated AI response |
+| `DELETE` | `/api/admin/users/[userId]` | Bearer token, requester is a global admin | Delete an auth user securely |
 
 ---
 
-## 12. Realtime topology
+## Realtime topology
 
-Main subscription categories:
+Subscription categories: room message stream, room membership changes, room list updates for the current user, room deletion, room and profile photo updates, nickname updates, global chat settings, and typing broadcasts.
 
-- room message stream per room
-- room membership changes
-- room list updates for current user
-- room deletion updates
-- room and profile photo updates
-- nickname updates
-- global chat settings updates
-- typing indicator broadcast events
-
-Representative channel names in code:
-
-- `room:{roomId}`
-- `user_rooms:{userId}`
-- `user_messages:{...}`
-- `user_messages_delete:{...}`
-- `room_members:{roomId}`
-- `room_nicknames:{roomId}:{setterUserId}`
-- `typing:{roomId}`
-- `chat_settings_changes`
+| Channel | Carries |
+|---|---|
+| `room:{roomId}` | Messages for a room |
+| `user_rooms:{userId}` | Room list changes |
+| `user_messages:{...}` / `user_messages_delete:{...}` | Sidebar previews and deletions |
+| `room_members:{roomId}` | Membership changes |
+| `room_nicknames:{roomId}:{setterUserId}` | Private nickname updates |
+| `typing:{roomId}` | `typing_start` / `typing_stop` broadcasts |
+| `chat_settings_changes` | Global deletion settings |
 
 ---
 
-## 13. Schema and RPC reference
+## Schema and RPC reference
 
-### 13.1 Core tables (final shape)
+### Core tables
 
 | Table | Purpose |
 |---|---|
-| `public.profiles` | User profile + app role (`is_admin`) |
+| `public.profiles` | User profile and app role (`is_admin`) |
 | `public.rooms` | Group and personal chat containers |
-| `public.room_members` | Membership + room role (`owner/admin/member`) |
-| `public.messages` | Chat message stream (`is_bot`, `is_system`) |
+| `public.room_members` | Membership and room role (`owner` / `admin` / `member`) |
+| `public.messages` | Message stream (`is_bot`, `is_system`) |
 | `public.chat_settings` | Global message deletion behavior |
 | `public.room_member_nicknames` | Room-scoped private nicknames |
-| `private.user_login_emails` | Server-side username/email lookup |
+| `private.user_login_emails` | Server-side username-to-email lookup |
 
-### 13.2 Key RPC functions
+### Key RPC functions
 
 | Function | Purpose |
 |---|---|
-| `get_user_rooms(p_user_id)` | Returns room list with metadata for sidebar |
+| `get_user_rooms(p_user_id)` | Room list with metadata for the sidebar |
 | `get_or_create_personal_chat(p_user1_id, p_user2_id)` | Idempotent DM creation |
 | `create_group_chat(p_name, p_creator_id, p_member_ids)` | Group room creation |
-| `leave_room(p_room_id, p_user_id)` | Leave room with cleanup logic |
-| `get_room_display_name(p_room_id, p_current_user_id)` | Computed display name with DM/nickname behavior |
-| `get_room_members(room_id)` | Member list including profile fields |
-| `add_room_admin(...)` / `remove_room_admin(...)` | Role promotion/demotion |
+| `leave_room(p_room_id, p_user_id)` | Leave with auto-promotion and cleanup |
+| `get_room_display_name(p_room_id, p_current_user_id)` | Computed display name with DM and nickname behavior |
+| `get_room_members(room_id)` | Member list with profile fields |
+| `add_room_admin(...)` / `remove_room_admin(...)` | Promote or demote |
 | `add_member_to_room(...)` / `remove_member_from_room(...)` | Membership changes |
-| `update_room_name(...)` | Rename room |
-| `clear_room_messages(p_room_id)` | Moderation clear-history operation |
-| `get_member_nicknames(...)` | Fetch nicknames set by current user |
+| `update_room_name(...)` | Rename a room |
+| `clear_room_messages(p_room_id)` | Moderation clear-history |
+| `get_member_nicknames(...)` | Nicknames set by the current user |
 | `set_member_nickname(...)` / `delete_member_nickname(...)` | Nickname mutation |
-| `lookup_email_for_username(p_username)` | Service-role-only username login lookup |
+| `lookup_email_for_username(p_username)` | Service-role-only login lookup |
 | `user_is_room_member(...)`, `user_has_room_role(...)` | Security-definer helpers for RLS |
+
+### Permission matrix (group chats)
+
+| Action | Member | Admin | Owner |
+|---|---|---|---|
+| Add or remove members | No | Yes | Yes |
+| Add or remove admins | No | Yes | Yes |
+| Change room name | Yes | Yes | Yes |
+| Leave room | Yes | Yes | Yes |
+| Delete room | No | No | Yes |
+
+The last admin cannot be removed or demoted. When the last admin leaves, the longest-standing member is promoted.
 
 ---
 
-## 14. Project structure
+## What changed in the Sketch redesign?
+
+The redesign is presentation only. Routes, schema, services, hooks, props, and behavior are unchanged.
+
+| Area | Change |
+|---|---|
+| `src/app/globals.css` | Sketch tokens (palette, hard shadows, wobbly radii), paper grain, and the `.sketch-*`, `.wash-*`, `.tilt-*` building blocks. Legacy glass and glow classes removed. |
+| `src/app/layout.tsx` | Caveat and Kalam through `next/font`. Footer restyled. |
+| `src/app/page.tsx`, `components/auth/` | New landing page with a tilted chat preview and margin notes. Sign-in card with sketch inputs and buttons. |
+| `src/components/Dashboard.tsx` | Paper frame, dashed dividers, sketch header chips, settings modal, loading and error states. |
+| `src/components/chat/*` | Bubbles as sketch cards (yellow wash for you, sky wash for Berto, dashed lines for system messages), restyled sidebar, modals, crop tool, and members panel. |
+| `src/components/admin/` | Dashed tab strip, flat list cards, hand-drawn toggle, terracotta danger actions. |
+| `src/components/chat/MembersList.tsx` | The native `confirm()` for leave, remove, and delete is now an in-app sketch dialog. |
+| `src/lib/errors.ts` | One shared `getErrorMessage` helper in place of five copies. |
+| `src/preview/`, `scripts/`, `next.config.ts` | Preview harness: Turbopack alias to a mock Supabase client, active only when `DESIGN_PREVIEW=1`. |
+
+---
+
+## Configuration and data locations
+
+| Item | Location |
+|---|---|
+| Secrets and keys | `.env.local` (git-ignored) |
+| App version (single source of truth) | `package.json#version`, shown in the footer via `src/lib/appMeta.ts` |
+| Unread read-state | Browser `localStorage` key `chat_last_read` |
+| AI cooldown | Browser session storage |
+| Avatars and group photos | Supabase Storage bucket `avatars` |
+| Design tokens | `src/app/globals.css` |
+| Design contract | `plans/sketch-redesign.md` |
+| Feature plans | `plans/*.md` |
+| Preview role | Browser `sessionStorage` key `tambayan-preview-role` |
+
+---
+
+## Repository layout
 
 ```text
-src/
-  app/
-    api/
-      admin/users/[userId]/route.ts   # admin-only auth user deletion
-      ai/respond/route.ts             # secure Gemini proxy
-      auth/sign-in/route.ts           # email or username sign-in
-    layout.tsx                        # root layout + version footer
-    page.tsx                          # auth gate / dashboard entry
-  components/
-    auth/                             # sign-in / sign-up form
-    chat/                             # chat UI, sidebar, members panel, crop modal
-    admin/                            # rooms/users/settings admin panels
-    Dashboard.tsx                     # main orchestrator
-  hooks/
-    useChat.ts                        # message history + realtime sync
-    useTypingIndicator.ts             # typing broadcast and state
-  lib/
-    authService.ts                    # auth client flows
-    chatService.ts                    # chat + realtime + AI trigger logic
-    adminService.ts                   # moderation and settings operations
-    storageService.ts                 # image processing and upload
-    aiService.ts                      # client wrapper for AI route
-  utils/supabase/
-    client.ts                         # singleton browser client
-    admin.ts                          # service-role server client
-supabase/
-  migrations/                         # schema, RPC, RLS evolution
+DigitalTambayan/
+├─ src/
+│  ├─ app/
+│  │  ├─ api/
+│  │  │  ├─ admin/users/[userId]/route.ts   # admin-only auth user deletion
+│  │  │  ├─ ai/respond/route.ts             # secure Gemini proxy
+│  │  │  └─ auth/sign-in/route.ts           # email or username sign-in
+│  │  ├─ auth/                              # OAuth callback, setup-username
+│  │  ├─ globals.css                        # Sketch Design tokens and components
+│  │  ├─ layout.tsx                         # root layout, fonts, version footer
+│  │  └─ page.tsx                           # landing, auth gate, dashboard entry
+│  ├─ components/
+│  │  ├─ auth/                              # sign-in / sign-up form
+│  │  ├─ chat/                              # chat, sidebar, members panel, modals, crop tool
+│  │  ├─ admin/                             # rooms, users, settings panels
+│  │  └─ Dashboard.tsx                      # main orchestrator
+│  ├─ hooks/                                # useChat, useTypingIndicator
+│  ├─ lib/                                  # auth, chat, admin, storage, ai services
+│  ├─ config/                               # UI strings, bot manifest
+│  ├─ preview/                              # fake Supabase for the design preview
+│  ├─ types/                                # database types
+│  └─ utils/supabase/                       # browser client, service-role client
+├─ supabase/
+│  └─ migrations/                           # schema, RPC, RLS evolution
+├─ docs/
+│  └─ assets/                               # README banner, diagram, screenshots
+├─ plans/                                   # feature plans and the Sketch redesign contract
+├─ scripts/
+│  └─ dev-preview.mjs                       # starts the design preview on port 3100
+├─ next.config.ts                           # preview alias (only when DESIGN_PREVIEW=1)
+├─ tsconfig.preview.json                    # types for the preview build folder
+├─ LICENSE                                  # MIT
+└─ README.md
 ```
 
 ---
 
-## 15. Operational notes and deployment checklist
+## Operations
 
-Before deploying:
+### Deployment checklist
 
-1. Set all required environment variables in your hosting platform.
+1. Set all required environment variables on your host.
 2. Confirm all migrations are applied (`npx supabase db push`).
-3. Ensure `avatars` storage bucket exists and policies are configured.
+3. Make sure the `avatars` bucket exists and its policies are configured.
 4. Create at least one admin account (`profiles.is_admin = true`).
-5. Verify API routes:
-   - username login works
-   - AI response route validates membership
-   - admin user deletion works for admin users only
-6. Build and lint:
-   - `npm run lint`
-   - `npm run build`
+5. Verify the API routes: username login works, the AI route validates membership, and admin user deletion works for admins only.
+6. Run `npm run build`.
+
+### Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `Missing Supabase admin environment variables` | `SUPABASE_SERVICE_ROLE_KEY` is missing | Set it and restart. Username login and admin tasks need it. |
+| Username login says invalid credentials for a valid user | The lookup table is empty or out of sync | Check `private.user_login_emails` for the matching row. Re-run the hardening migrations and verify the triggers. |
+| `500` or `403` on messages or membership reads | A security migration is missing or a policy mismatches | Apply both `20260304_security_hardening*.sql` files. |
+| Photos fail to upload or show | `avatars` bucket or storage policies are missing | Run the bucket SQL above and make sure the bucket is public. |
+| AI route returns unauthorized or forbidden | Missing bearer token, not a room member, or no Gemini key | Check the session, the room membership, and `GEMINI_API_KEY`. |
+| Fonts look wrong in the preview after editing `layout.tsx` | Turbopack dev cache is stale | Stop the preview, delete `.next-preview/`, and start it again. |
 
 ---
 
-## 16. Troubleshooting
+## Known limitations
 
-### `Missing Supabase admin environment variables`
-
-- Cause: `SUPABASE_SERVICE_ROLE_KEY` is missing.
-- Impact: username login and admin server-side tasks fail.
-- Fix: set the variable and restart the app.
-
-### Username login returns invalid credentials even for valid users
-
-- Cause: lookup table may not be populated or out-of-sync.
-- Check: `private.user_login_emails` contains matching username/email rows.
-- Fix: re-run hardening migrations and verify triggers.
-
-### `500`/`403` on room messages or membership reads
-
-- Cause: missing security follow-up migration or policy mismatch.
-- Fix: ensure `20260304_security_hardening.sql` and `20260304_security_hardening_followup.sql` were both applied.
-
-### Photos fail to upload or display
-
-- Cause: missing `avatars` bucket or storage policies.
-- Fix: run the SQL in section 9.2 and verify bucket is public.
-
-### AI route returns unauthorized/forbidden
-
-- Cause:
-  - missing bearer token
-  - requester not a room member
-  - missing Gemini key
-- Fix: ensure session exists, user belongs to room, and key is configured.
+- There is no automated test suite yet.
+- GitHub OAuth is not finished. Supabase still needs the provider configured and the `pending_*` username flow verified (see `todo.md`).
+- The AI cooldown is client-session based and can be bypassed by a determined client.
+- The message deletion time window is enforced in the UI. Database-level time limits are not strict yet.
+- The example storage policy is broad and should be tightened for production.
+- `npm run lint` reports existing `no-explicit-any` and `react-hooks` findings. `tsc --noEmit` and `next build` pass.
+- The sidebar keeps a fixed width, so very narrow screens are cramped.
 
 ---
 
-## 17. Known limitations
+## License and credits
 
-- No automated test suite is included yet.
-- AI cooldown is client-session based and can be bypassed by a determined client.
-- Message delete time window is UI enforced by default; DB-level time restrictions are not yet strict.
-- Storage policy example is broad for simplicity and should be tightened for strict production environments.
+- **Digital Tambayan** is released under the [MIT License](LICENSE). Copyright (c) 2026 General Malit.
+- **Sketch Design** is a style from [UI Design Prompts](https://uidesignprompts.com/prompts/sketch-design). Their brief and palette guided the redesign.
+- **Caveat** and **Kalam** are open-source fonts by their authors, served through Google Fonts and `next/font`.
+- Built on [Next.js](https://nextjs.org/), [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/), [Supabase](https://supabase.com/), and Google's Gemini API.
 
----
-
-## 18. Versioning and changelog notes
-
-- Current app version: `1.0.1`
-- Version source: `package.json#version`
-- The layout footer renders this version at runtime via `src/lib/appMeta.ts`.
-
----
-
-## 19. License
-
-MIT
+Issues and improvements are welcome in this repository.
