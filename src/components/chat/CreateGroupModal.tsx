@@ -76,17 +76,19 @@ export default function CreateGroupModal({
     )
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/45 backdrop-blur-sm transition-all duration-300">
-            <div className="w-full max-w-md rounded-lg bg-white shadow-lg overflow-hidden ring-1 ring-stone-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sketch-modal-backdrop transition-all duration-300">
+            <div className="w-full max-w-md sketch-modal overflow-hidden">
                 {/* Header */}
-                <div className="flex items-center justify-between p-8">
-                    <h3 className="text-xl font-medium text-stone-950 font-heading">Create group chat</h3>
+                <div className="flex items-center justify-between px-8 pt-7 pb-2">
+                    <h3 className="font-hand text-3xl font-bold leading-none text-pencil">
+                        <span className="sketch-highlight">Create group chat</span>
+                    </h3>
                     <button
                         onClick={onClose}
-                        className="p-1 text-stone-500 hover:bg-stone-100 hover:text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-lg transition-colors"
+                        className="sketch-btn sketch-btn-icon"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6L6 18" />
                         </svg>
                     </button>
                 </div>
@@ -94,14 +96,14 @@ export default function CreateGroupModal({
                 {/* Content */}
                 <div className="p-4 space-y-4">
                     {error && (
-                        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                        <div className="p-3 rounded-sketch-sm wash-terracotta border-2 border-dashed border-terracotta text-sm text-terracotta">
                             {error}
                         </div>
                     )}
 
                     {/* Group Name Input */}
                     <div className="px-8 space-y-2">
-                        <label className="block text-[10px] font-medium text-stone-500 uppercase tracking-widest">
+                        <label className="sketch-label">
                             Group name (optional)
                         </label>
                         <input
@@ -109,14 +111,14 @@ export default function CreateGroupModal({
                             value={groupName}
                             onChange={(e) => setGroupName(e.target.value)}
                             placeholder="Enter group name..."
-                            className="w-full bg-stone-50 border border-stone-200 rounded-md py-2.5 px-4 text-xs text-stone-950 placeholder-stone-400 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                            className="sketch-input"
                         />
                     </div>
 
                     {/* Member Selection */}
                     <div className="px-8 pb-8 space-y-6">
                         <div className="space-y-2">
-                            <label className="block text-[10px] font-medium text-stone-500 uppercase tracking-widest">
+                            <label className="sketch-label">
                                 Select members
                             </label>
 
@@ -127,11 +129,11 @@ export default function CreateGroupModal({
                                     placeholder="Search users..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full bg-stone-50 border border-stone-200 rounded-md py-2.5 px-4 pl-10 text-xs text-stone-950 placeholder-stone-400 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                                    className="sketch-input py-2.5 pl-10 pr-4"
                                 />
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
-                                    className="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"
+                                    className="h-4 w-4 text-graphite absolute left-3 top-1/2 -translate-y-1/2"
                                     fill="none"
                                     viewBox="0 0 24 24"
                                     stroke="currentColor"
@@ -142,9 +144,9 @@ export default function CreateGroupModal({
                         </div>
 
                         {/* User List */}
-                        <div className="max-h-48 overflow-y-auto bg-stone-50 rounded-md border border-stone-200 custom-scrollbar">
+                        <div className="max-h-48 overflow-y-auto sketch-card-dashed custom-scrollbar">
                             {filteredUsers.length === 0 ? (
-                                <div className="p-4 text-center text-stone-500 text-sm">
+                                <div className="p-4 text-center font-hand text-lg text-graphite">
                                     No users found
                                 </div>
                             ) : (
@@ -152,28 +154,28 @@ export default function CreateGroupModal({
                                     <button
                                         key={user.id}
                                         onClick={() => toggleUserSelection(user.id)}
-                                        className={`w-full flex items-center gap-3 p-3 hover:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset transition-colors ${selectedUsers.includes(user.id) ? 'bg-blue-50' : ''
+                                        className={`w-full flex items-center gap-3 p-3 text-left border-b-[1.5px] border-dashed border-pencil/20 last:border-b-0 transition-colors hover:bg-paper ${selectedUsers.includes(user.id) ? 'wash-yellow' : ''
                                             }`}
                                     >
                                         {/* Checkbox */}
-                                        <div className={`w-5 h-5 rounded border flex items-center justify-center ${selectedUsers.includes(user.id)
-                                            ? 'bg-blue-600 border-blue-600'
-                                            : 'border-stone-300 bg-white'
+                                        <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-sketch-sm border-2 border-pencil ${selectedUsers.includes(user.id)
+                                            ? 'bg-highlight'
+                                            : 'bg-paper-warm'
                                             }`}>
                                             {selectedUsers.includes(user.id) && (
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-white" viewBox="0 0 20 20" fill="currentColor">
-                                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                    <path d="M5 12.5l4.5 4.5L19 7.5" />
                                                 </svg>
                                             )}
                                         </div>
 
                                         {/* Avatar */}
-                                        <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-medium">
+                                        <div className="sketch-avatar h-8 w-8 text-lg">
                                             {user.username.charAt(0).toUpperCase()}
                                         </div>
 
                                         {/* Username */}
-                                        <span className="text-sm text-stone-800">{user.username}</span>
+                                        <span className="text-base text-pencil">{user.username}</span>
                                     </button>
                                 ))
                             )}
@@ -182,7 +184,7 @@ export default function CreateGroupModal({
 
                     {/* Selected Count */}
                     {selectedUsers.length > 0 && (
-                        <p className="px-8 text-sm text-stone-500">
+                        <p className="px-8 font-hand text-lg text-graphite">
                             {selectedUsers.length} member{selectedUsers.length !== 1 ? 's' : ''} selected
                         </p>
                     )}
@@ -192,14 +194,14 @@ export default function CreateGroupModal({
                 <div className="flex gap-3 p-8 pt-4">
                     <button
                         onClick={onClose}
-                        className="flex-1 py-3 rounded-md bg-white hover:bg-stone-50 text-stone-700 font-medium text-sm border border-stone-200 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-300"
+                        className="sketch-btn sketch-btn-ghost flex-1 py-2.5"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={handleCreate}
                         disabled={loading || selectedUsers.length === 0}
-                        className="flex-1 py-3 rounded-md bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-300"
+                        className="sketch-btn sketch-btn-primary flex-1 py-2.5"
                     >
                         {loading ? 'Creating...' : 'Create group'}
                     </button>

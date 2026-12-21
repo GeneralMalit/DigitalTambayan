@@ -49,14 +49,14 @@ export default function ImageCropModal({ imageFile, onCrop, onClose }: ImageCrop
         ctx.drawImage(img, offset.x, offset.y, drawWidth, drawHeight)
 
         // Draw circular overlay
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)'
+        ctx.fillStyle = 'rgba(28, 25, 23, 0.55)'
         ctx.beginPath()
         ctx.rect(0, 0, canvas.width, canvas.height)
         ctx.arc(canvas.width / 2, canvas.height / 2, 100, 0, Math.PI * 2, true)
         ctx.fill()
 
         // Draw circle border
-        ctx.strokeStyle = '#3b82f6'
+        ctx.strokeStyle = '#c2410c'
         ctx.lineWidth = 2
         ctx.beginPath()
         ctx.arc(canvas.width / 2, canvas.height / 2, 100, 0, Math.PI * 2)
@@ -130,39 +130,45 @@ export default function ImageCropModal({ imageFile, onCrop, onClose }: ImageCrop
     }
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-950/55 backdrop-blur-sm">
-            <div className="w-full max-w-md bg-white rounded-lg border border-stone-200 overflow-hidden shadow-lg">
-                <div className="p-6 border-b border-stone-200 flex items-center justify-between">
-                    <h3 className="text-lg font-semibold text-stone-950">{UI_STRINGS.photos.cropTitle}</h3>
-                    <button onClick={onClose} className="text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-md p-1 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sketch-modal-backdrop">
+            <div className="w-full max-w-md sketch-modal overflow-hidden">
+                <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b-2 border-dashed border-pencil/25">
+                    <h3 className="font-hand text-3xl font-bold leading-none text-pencil">{UI_STRINGS.photos.cropTitle}</h3>
+                    <button onClick={onClose} className="sketch-btn sketch-btn-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="h-5 w-5">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
                         </svg>
                     </button>
                 </div>
 
-                <div className="p-6 space-y-6">
-                    <p className="text-xs text-stone-500 italic">
+                <div className="p-6 space-y-5">
+                    <p className="font-hand text-lg text-graphite">
                         {UI_STRINGS.photos.cropInstructions}
                     </p>
 
                     <div className="relative flex justify-center">
-                        <canvas
-                            ref={canvasRef}
-                            width={300}
-                            height={300}
-                            onMouseDown={handleMouseDown}
-                            onMouseMove={handleMouseMove}
-                            onMouseUp={handleMouseUp}
-                            onMouseLeave={handleMouseUp}
-                            className="bg-stone-950 border border-stone-200 rounded-lg cursor-move touch-none"
-                        />
+                        <div className="relative overflow-hidden rounded-sketch border-2 border-pencil">
+                            <canvas
+                                ref={canvasRef}
+                                width={300}
+                                height={300}
+                                onMouseDown={handleMouseDown}
+                                onMouseMove={handleMouseMove}
+                                onMouseUp={handleMouseUp}
+                                onMouseLeave={handleMouseUp}
+                                className="block cursor-move touch-none"
+                            />
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute left-1/2 top-1/2 h-[200px] w-[200px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed border-pencil shadow-[0_0_0_999px_rgb(255_249_240_/_0.82)]"
+                            />
+                        </div>
                     </div>
 
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-stone-700">Zoom</span>
-                            <span className="text-xs text-stone-500">{(zoom * 100).toFixed(0)}%</span>
+                            <span className="font-hand text-lg font-bold text-pencil">Zoom</span>
+                            <span className="font-hand text-lg text-graphite">{(zoom * 100).toFixed(0)}%</span>
                         </div>
                         <input
                             type="range"
@@ -171,21 +177,21 @@ export default function ImageCropModal({ imageFile, onCrop, onClose }: ImageCrop
                             step="0.01"
                             value={zoom}
                             onChange={(e) => setZoom(parseFloat(e.target.value))}
-                            className="w-full h-1.5 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full cursor-pointer accent-terracotta"
                         />
                     </div>
 
                     <div className="flex gap-3 pt-2">
                         <button
                             onClick={onClose}
-                            className="flex-1 py-3 rounded-lg bg-white hover:bg-stone-50 text-stone-700 font-medium border border-stone-200 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                            className="sketch-btn sketch-btn-ghost flex-1 py-2.5"
                         >
                             {UI_STRINGS.common.cancel}
                         </button>
                         <button
                             onClick={handleSave}
                             disabled={loading}
-                            className="flex-1 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all disabled:opacity-50"
+                            className="sketch-btn sketch-btn-primary flex-1 py-2.5"
                         >
                             {loading ? UI_STRINGS.photos.uploading : UI_STRINGS.common.upload}
                         </button>

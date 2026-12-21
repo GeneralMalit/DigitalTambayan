@@ -52,15 +52,23 @@ export default function ChatBox({ messages, currentUserId, roomId, enableMessage
     return (
         <div
             ref={scrollRef}
-            className="h-full w-full overflow-y-auto space-y-4 rounded-xl border border-stone-200 bg-stone-50/80 p-4 pr-3 custom-scrollbar"
+            className="h-full w-full overflow-y-auto space-y-4 p-4 pr-3 custom-scrollbar"
         >
             {messages.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full text-stone-500 space-y-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-12 h-12">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.023c.09-.457.133-.915.13-1.371C3.515 16.29 2 14.282 2 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
-                    </svg>
-                    <p className="text-sm font-medium text-stone-700">{UI_STRINGS.chat.noMessages}</p>
-                    <p className="text-xs text-stone-500">{UI_STRINGS.chat.startConversation}</p>
+                <div className="flex flex-col items-center justify-center h-full gap-3 text-center px-4">
+                    <div className="relative">
+                        <span className="sketch-note hidden md:block absolute -right-24 top-1" aria-hidden="true">
+                            {"<- say hi!"}
+                        </span>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.6} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" className="w-14 h-14 text-graphite" aria-hidden="true">
+                            <path d="M4 5.5C4 4.4 4.9 3.5 6 3.5h12c1.1 0 2 .9 2 2v9c0 1.1-.9 2-2 2h-7l-4.5 3.5V16.5H6c-1.1 0-2-.9-2-2v-9Z" />
+                            <path d="M8.5 8.5h7M8.5 11.5h4.5" />
+                        </svg>
+                    </div>
+                    <div className="space-y-1">
+                        <p className="font-hand text-2xl font-semibold text-pencil">{UI_STRINGS.chat.noMessages}</p>
+                        <p className="font-hand text-lg text-graphite">{UI_STRINGS.chat.startConversation}</p>
+                    </div>
                 </div>
             ) : (
                 messages.map((msg) => (

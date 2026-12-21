@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { adminService } from '@/lib/adminService'
 import { ChatSettings } from '@/types/database'
+import { getErrorMessage } from '@/lib/errors'
 
 interface SettingsManagerProps {
     onRefresh?: () => void
@@ -25,21 +26,23 @@ export default function SettingsManager({ onRefresh }: SettingsManagerProps) {
     const [success, setSuccess] = useState<string | null>(null)
 
     useEffect(() => {
-        loadSettings()
-    }, [])
+        let active = true
+        adminService.getChatSettings()
+            .then((data) => {
+                if (active) setSettings(data)
+            })
+            .catch((err: unknown) => {
+                console.error('Failed to load settings:', err)
+                if (active) setError(getErrorMessage(err, 'Failed to load settings'))
+            })
+            .finally(() => {
+                if (active) setLoading(false)
+            })
 
-    const loadSettings = async () => {
-        setLoading(true)
-        try {
-            const data = await adminService.getChatSettings()
-            setSettings(data)
-        } catch (err: any) {
-            console.error('Failed to load settings:', err)
-            setError(err.message || 'Failed to load settings')
-        } finally {
-            setLoading(false)
+        return () => {
+            active = false
         }
-    }
+    }, [])
 
     const handleSave = async () => {
         if (!settings) return
@@ -56,9 +59,9 @@ export default function SettingsManager({ onRefresh }: SettingsManagerProps) {
             setSuccess('Settings saved successfully!')
             onRefresh?.()
             setTimeout(() => setSuccess(null), 3000)
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error('Failed to save settings:', err)
-            setError(err.message || 'Failed to save settings')
+            setError(getErrorMessage(err, 'Failed to save settings'))
         } finally {
             setSaving(false)
         }
@@ -67,16 +70,21 @@ export default function SettingsManager({ onRefresh }: SettingsManagerProps) {
     if (loading) {
         return (
             <div className="flex items-center justify-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+                <span
+                    aria-hidden="true"
+                    className="h-8 w-8 animate-spin rounded-full border-2 border-dashed border-terracotta"
+                />
             </div>
         )
     }
 
     if (!settings) {
         return (
-            <div className="text-center py-8 text-stone-500">
-                <p>Unable to load settings.</p>
-                <p className="text-xs mt-2">Make sure you have run the database migration and are an admin.</p>
+            <div className="py-8 text-center">
+                <p className="font-hand text-2xl font-bold text-pencil">Unable to load settings.</p>
+                <p className="mt-2 text-sm text-graphite">
+                    Make sure you have run the database migration and are an admin.
+                </p>
             </div>
         )
     }
@@ -84,37 +92,41 @@ export default function SettingsManager({ onRefresh }: SettingsManagerProps) {
     return (
         <div className="space-y-6">
             {/* Message Deletion Settings */}
-            <div className="bg-white rounded-lg p-4 border border-stone-200">
-                <h4 className="text-sm font-medium text-stone-950 mb-4">Message Deletion</h4>
+            <div className="sketch-card-flat p-4">
+                <h4 className="mb-4 font-hand text-2xl font-bold text-pencil">Message Deletion</h4>
 
                 {/* Enable/Disable Toggle */}
-                <div className="flex items-center justify-between mb-4">
+                <div className="mb-4 flex items-center justify-between gap-4">
                     <div>
-                        <p className="text-sm text-stone-800">Allow users to delete their own messages</p>
-                        <p className="text-xs text-stone-500 mt-1">When disabled, the delete button will not appear on messages</p>
+                        <p className="text-sm text-pencil-soft">Allow users to delete their own messages</p>
+                        <p className="mt-1 text-sm text-graphite">When disabled, the delete button will not appear on messages</p>
                     </div>
                     <button
+                        type="button"
+                        role="switch"
+                        aria-checked={settings?.enable_message_deletion ?? false}
+                        aria-label="Allow users to delete their own messages"
                         onClick={() => setSettings(prev => prev ? { ...prev, enable_message_deletion: !prev.enable_message_deletion } : null)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors ${settings?.enable_message_deletion ? 'bg-blue-600' : 'bg-stone-300'
-                            }`}
+                        className={`relative inline-flex h-7 w-14 shrink-0 items-center rounded-sketch-sm border-2 border-pencil px-1 transition-colors ${settings?.enable_message_deletion ? 'bg-terracotta shadow-hard-sm' : 'border-dashed border-pencil/60 bg-paper'}`}
                     >
                         <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings?.enable_message_deletion ? 'translate-x-6' : 'translate-x-1'
-                                }`}
+                            aria-hidden="true"
+                            className={`block h-4 w-4 rounded-full border-2 border-pencil bg-paper-warm transition-transform ${settings?.enable_message_deletion ? 'translate-x-7' : 'translate-x-0'}`}
                         />
                     </button>
                 </div>
 
                 {/* Threshold Selection */}
-                <div className={`transition-opacity ${settings?.enable_message_deletion ? 'opacity-100' : 'opacity-50 pointer-events-none'}`}>
-                    <label className="block text-sm text-stone-800 mb-2">
+                <div className={`transition-opacity ${settings?.enable_message_deletion ? 'opacity-100' : 'pointer-events-none opacity-50'}`}>
+                    <label htmlFor="deletion-threshold" className="sketch-label">
                         Delete time window
                     </label>
-                    <p className="text-xs text-stone-500 mb-3">Users can only delete messages within this time period</p>
+                    <p className="mb-3 text-sm text-graphite">Users can only delete messages within this time period</p>
                     <select
+                        id="deletion-threshold"
                         value={settings?.deletion_threshold_minutes || 10}
                         onChange={(e) => setSettings(prev => prev ? { ...prev, deletion_threshold_minutes: Number(e.target.value) } : null)}
-                        className="w-full bg-white border border-stone-200 rounded-lg px-3 py-2 text-sm text-stone-950 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                        className="sketch-input"
                     >
                         {THRESHOLD_OPTIONS.map((option) => (
                             <option key={option.value} value={option.value}>
@@ -128,23 +140,30 @@ export default function SettingsManager({ onRefresh }: SettingsManagerProps) {
             {/* Save Button */}
             <div className="flex items-center gap-3">
                 <button
+                    type="button"
                     onClick={handleSave}
                     disabled={saving}
-                    className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-stone-300 text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+                    className="sketch-btn sketch-btn-primary flex-1"
                 >
+                    {saving && (
+                        <span
+                            aria-hidden="true"
+                            className="h-4 w-4 animate-spin rounded-full border-2 border-dashed border-paper"
+                        />
+                    )}
                     {saving ? 'Saving...' : 'Save Settings'}
                 </button>
             </div>
 
             {/* Status Messages */}
             {error && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
-                    <p className="text-sm text-red-700">{error}</p>
+                <div className="rounded-sketch-sm border-2 border-dashed border-terracotta wash-terracotta p-3">
+                    <p className="font-hand text-lg text-terracotta">{error}</p>
                 </div>
             )}
             {success && (
-                <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
-                    <p className="text-sm text-emerald-700">{success}</p>
+                <div className="rounded-sketch-sm border-2 border-dashed border-sage bg-sage/10 p-3">
+                    <p className="font-hand text-lg text-sage">{success}</p>
                 </div>
             )}
         </div>

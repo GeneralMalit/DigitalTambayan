@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { adminService } from '@/lib/adminService'
 import { Room } from '@/types/database'
 import { UI_STRINGS } from '@/config/uiStrings'
+import { getErrorMessage } from '@/lib/errors'
 
 interface RoomManagerProps {
     currentUserId?: string
@@ -21,22 +22,36 @@ export default function RoomManager({ currentUserId, onRefresh, onMessagesCleare
     const [deleting, setDeleting] = useState<string | null>(null)
     const [deletingGroup, setDeletingGroup] = useState<string | null>(null)
 
-    useEffect(() => {
-        loadRooms()
-    }, [])
-
     const loadRooms = async () => {
         setLoading(true)
         setError(null)
         try {
             const data = await adminService.getAllRooms()
             setRooms(data)
-        } catch (err: any) {
-            setError(err.message || 'Failed to load rooms')
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, 'Failed to load rooms'))
         } finally {
             setLoading(false)
         }
     }
+
+    useEffect(() => {
+        let active = true
+        adminService.getAllRooms()
+            .then((data) => {
+                if (active) setRooms(data)
+            })
+            .catch((err: unknown) => {
+                if (active) setError(getErrorMessage(err, 'Failed to load rooms'))
+            })
+            .finally(() => {
+                if (active) setLoading(false)
+            })
+
+        return () => {
+            active = false
+        }
+    }, [])
 
     const handleCreateRoom = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -50,8 +65,8 @@ export default function RoomManager({ currentUserId, onRefresh, onMessagesCleare
             setNewRoomName('')
             await loadRooms()
             onRefresh?.()
-        } catch (err: any) {
-            setError(err.message || 'Failed to create room')
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, 'Failed to create room'))
         } finally {
             setCreating(false)
         }
@@ -66,8 +81,8 @@ export default function RoomManager({ currentUserId, onRefresh, onMessagesCleare
             await adminService.deleteAllMessages(room.id)
             await loadRooms()
             onMessagesCleared?.()
-        } catch (err: any) {
-            setError(err.message || 'Failed to delete messages')
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, 'Failed to delete messages'))
         } finally {
             setDeleting(null)
         }
@@ -82,8 +97,8 @@ export default function RoomManager({ currentUserId, onRefresh, onMessagesCleare
             await adminService.deleteGroupChatAsAdmin(room.id)
             await loadRooms()
             onRefresh?.()
-        } catch (err: any) {
-            setError(err.message || 'Failed to delete group')
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, 'Failed to delete group'))
         } finally {
             setDeletingGroup(null)
         }
@@ -91,8 +106,12 @@ export default function RoomManager({ currentUserId, onRefresh, onMessagesCleare
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center py-8">
-                <div className="text-stone-500 animate-pulse">Loading rooms...</div>
+            <div className="flex items-center justify-center gap-3 py-8 font-hand text-xl text-graphite">
+                <span
+                    aria-hidden="true"
+                    className="h-5 w-5 animate-spin rounded-full border-2 border-dashed border-terracotta"
+                />
+                Loading rooms...
             </div>
         )
     }
@@ -101,14 +120,14 @@ export default function RoomManager({ currentUserId, onRefresh, onMessagesCleare
         <div className="space-y-6">
             {/* Error Display */}
             {error && (
-                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                <div className="rounded-sketch-sm border-2 border-dashed border-terracotta wash-terracotta p-3 font-hand text-lg text-terracotta">
                     {error}
                 </div>
             )}
 
             {/* Create Room Form */}
-            <form onSubmit={handleCreateRoom} className="space-y-3">
-                <h4 className="text-sm font-semibold text-stone-600 uppercase tracking-wider">
+            <form onSubmit={handleCreateRoom} className="sketch-card-dashed space-y-3 p-4">
+                <h4 className="font-hand text-xl font-bold text-pencil-soft">
                     {UI_STRINGS.admin.addNewRoom}
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
@@ -117,7 +136,7 @@ export default function RoomManager({ currentUserId, onRefresh, onMessagesCleare
                         value={newRoomSlug}
                         onChange={(e) => setNewRoomSlug(e.target.value)}
                         placeholder="Room slug (e.g., random)"
-                        className="rounded-lg bg-white border border-stone-200 py-2 px-3 text-stone-950 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-stone-400 disabled:bg-stone-50 disabled:text-stone-400"
+                        className="sketch-input"
                         disabled={creating}
                     />
                     <input
@@ -125,14 +144,14 @@ export default function RoomManager({ currentUserId, onRefresh, onMessagesCleare
                         value={newRoomName}
                         onChange={(e) => setNewRoomName(e.target.value)}
                         placeholder="Room name (e.g., Random)"
-                        className="rounded-lg bg-white border border-stone-200 py-2 px-3 text-stone-950 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-stone-400 disabled:bg-stone-50 disabled:text-stone-400"
+                        className="sketch-input"
                         disabled={creating}
                     />
                 </div>
                 <button
                     type="submit"
                     disabled={creating || !newRoomSlug.trim() || !newRoomName.trim()}
-                    className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="sketch-btn sketch-btn-primary w-full"
                 >
                     {creating ? UI_STRINGS.admin.creating : UI_STRINGS.admin.createRoom}
                 </button>
@@ -140,42 +159,44 @@ export default function RoomManager({ currentUserId, onRefresh, onMessagesCleare
 
             {/* Room List */}
             <div className="space-y-3">
-                <h4 className="text-sm font-semibold text-stone-600 uppercase tracking-wider">
+                <h4 className="font-hand text-xl font-bold text-pencil-soft">
                     {UI_STRINGS.admin.allRooms(rooms.length)}
                 </h4>
-                <div className="space-y-2 max-h-[300px] overflow-y-auto">
+                <div className="sketch-card-flat max-h-[300px] overflow-y-auto custom-scrollbar">
                     {rooms.length === 0 ? (
-                        <div className="text-stone-500 text-sm text-center py-4">{UI_STRINGS.admin.noRooms}</div>
+                        <div className="py-4 text-center font-hand text-lg text-graphite">{UI_STRINGS.admin.noRooms}</div>
                     ) : (
                         rooms.map((room) => (
                             <div
                                 key={room.id}
-                                className="flex items-center justify-between p-3 rounded-lg bg-white border border-stone-200"
+                                className="flex items-center justify-between gap-3 border-b-2 border-dashed border-pencil/15 p-3 last:border-b-0"
                             >
-                                <div className="flex flex-col">
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-stone-950 font-medium">{room.name || (room.is_personal ? UI_STRINGS.admin.personalChatLabel : UI_STRINGS.sidebar.unnamedGroup)}</span>
+                                <div className="flex min-w-0 flex-col">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="font-medium text-pencil">{room.name || (room.is_personal ? UI_STRINGS.admin.personalChatLabel : UI_STRINGS.sidebar.unnamedGroup)}</span>
                                         {room.is_personal && (
-                                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-700 border border-blue-100">
+                                            <span className="sketch-tag text-sm">
                                                 {UI_STRINGS.admin.personalChatLabel}
                                             </span>
                                         )}
                                     </div>
-                                    <span className="text-stone-500 text-xs">/{room.slug || 'dm'}</span>
+                                    <span className="text-sm text-graphite">/{room.slug || 'dm'}</span>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex shrink-0 items-center gap-2">
                                     <button
+                                        type="button"
                                         onClick={() => handleDeleteMessages(room)}
                                         disabled={deleting === room.id || deletingGroup === room.id}
-                                        className="text-xs px-3 py-1.5 rounded bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors disabled:opacity-50"
+                                        className="sketch-btn sketch-btn-sm"
                                     >
                                         {deleting === room.id ? UI_STRINGS.admin.deleting : UI_STRINGS.admin.clearMessages}
                                     </button>
                                     {!room.slug && !room.is_personal && (
                                         <button
+                                            type="button"
                                             onClick={() => handleDeleteGroup(room)}
                                             disabled={deleting === room.id || deletingGroup === room.id}
-                                            className="text-xs px-3 py-1.5 rounded bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors disabled:opacity-50"
+                                            className="sketch-btn sketch-btn-danger sketch-btn-sm"
                                         >
                                             {deletingGroup === room.id ? UI_STRINGS.admin.deleting : UI_STRINGS.admin.deleteGroup}
                                         </button>
