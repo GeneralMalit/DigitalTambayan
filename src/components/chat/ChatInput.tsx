@@ -96,16 +96,17 @@ export default function ChatInput({ onSend, disabled, onTypingStart, onTypingSto
                 onKeyDown={handleKeyDown}
                 placeholder="Aa"
                 disabled={disabled || isSending}
-                className="w-full min-h-[56px] resize-none rounded-lg border border-stone-200 bg-white py-4 pl-5 pr-14 text-sm text-stone-900 placeholder:text-stone-400 shadow-sm outline-none transition-all hover:border-stone-300 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-stone-100 disabled:text-stone-400 disabled:opacity-70 scrollbar-hidden hover:chat-input-scrollbar focus:chat-input-scrollbar"
+                className="sketch-input w-full min-h-[56px] resize-none py-4 pl-5 pr-14 text-base leading-relaxed text-pencil placeholder:text-graphite disabled:border-dashed disabled:bg-paper disabled:opacity-60 scrollbar-hidden hover:chat-input-scrollbar focus:chat-input-scrollbar"
             />
             <button
                 type="submit"
                 disabled={!content.trim() || isSending || disabled}
-                className="absolute right-4 bottom-3 p-2 text-stone-400 transition-colors duration-200 hover:text-blue-600 disabled:text-stone-300 disabled:opacity-60"
+                className="sketch-btn sketch-btn-primary sketch-btn-icon absolute right-4 bottom-3 p-0"
                 aria-label="Send message"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
-                    <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5" aria-hidden="true">
+                    <path d="M4.5 11.5 20 4l-5.5 15.5-3.2-6.3L4.5 11.5Z" />
+                    <path d="M20 4 11.3 13.2" />
                 </svg>
             </button>
         </form>

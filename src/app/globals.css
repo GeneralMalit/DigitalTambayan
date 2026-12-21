@@ -1,12 +1,18 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Sketch Design foundation
+   Paper canvas, pencil strokes, hard offset shadows, marker washes.
+   Contract lives in plans/sketch-redesign.md.
+   ========================================================================== */
+
 @utility custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(82, 82, 91, 0.28) transparent;
+  scrollbar-color: rgba(120, 113, 108, 0.45) transparent;
 
   &::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
 
   &::-webkit-scrollbar-track {
@@ -14,27 +20,23 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background-color: rgba(82, 82, 91, 0.22);
-    border-radius: 3px;
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    background-color: rgba(120, 113, 108, 0.35);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 6px 3px 6px 4px;
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(39, 39, 42, 0.36);
-  }
-
-  &:hover::-webkit-scrollbar-thumb {
-    opacity: 1;
+    background-color: rgba(28, 25, 23, 0.55);
   }
 }
 
 @utility chat-input-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(82, 82, 91, 0.26) transparent;
+  scrollbar-color: rgba(120, 113, 108, 0.45) transparent;
 
   &::-webkit-scrollbar {
-    width: 4px;
+    width: 5px;
   }
 
   &::-webkit-scrollbar-track {
@@ -42,14 +44,8 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background-color: rgba(82, 82, 91, 0.22);
-    border-radius: 2px;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-
-  &:hover::-webkit-scrollbar-thumb {
-    opacity: 1;
+    background-color: rgba(120, 113, 108, 0.4);
+    border-radius: 3px;
   }
 }
 
@@ -62,30 +58,69 @@
   }
 }
 
+/* --------------------------------------------------------------------------
+   Tokens
+   -------------------------------------------------------------------------- */
+
 :root {
-  --background: #fbfaf7;
-  --foreground: #1d1b18;
-  --surface: #ffffff;
-  --surface-muted: #f3f0ea;
-  --border-soft: #e6dfd5;
-  --accent-blue: #2563eb;
-  --accent-green: #16a34a;
-  --accent-coral: #e35d45;
-  --accent-gold: #f5b84b;
+  --paper: #fafaf5;
+  --paper-warm: #fff9f0;
+  --pencil: #1c1917;
+  --graphite: #78716c;
+  --terracotta: #c2410c;
+  --highlight: #fef08a;
+
+  --paper-noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27240%27%20height%3D%27240%27%3E%3Cfilter%20id%3D%27n%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.8%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20type%3D%27matrix%27%20values%3D%270%200%200%200%200.35%20%200%200%200%200%200.30%20%200%200%200%200%200.25%20%201.2%200%200%200%20-0.5%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27240%27%20height%3D%27240%27%20filter%3D%27url%28%23n%29%27%20opacity%3D%270.3%27%2F%3E%3C%2Fsvg%3E");
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui;
-  --font-heading: var(--font-outfit), var(--font-inter), ui-sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas;
+@theme {
+  /* Core palette (uidesignprompts.com Sketch Design) */
+  --color-paper: #fafaf5;
+  --color-paper-warm: #fff9f0;
+  --color-pencil: #1c1917;
+  --color-pencil-soft: #44403c;
+  --color-graphite: #78716c;
+  --color-terracotta: #c2410c;
+  --color-highlight: #fef08a;
+
+  /* Marker colors. Washes and small marks only (bg-sky/20, text-sage). */
+  --color-sky: #2563eb;
+  --color-sage: #15803d;
+
+  /* Hard offset shadows. No blur, ever. */
+  --shadow-hard-sm: 2px 2px 0 #1c1917;
+  --shadow-hard: 4px 4px 0 #1c1917;
+  --shadow-hard-lg: 6px 6px 0 #1c1917;
+  --shadow-hard-accent: 4px 4px 0 #c2410c;
+  --shadow-hard-accent-lg: 6px 6px 0 #c2410c;
+  --shadow-hard-yellow: 4px 4px 0 #fef08a;
+  --shadow-hard-soft: 3px 3px 0 rgba(28, 25, 23, 0.15);
+
+  /* Wobbly pencil corners: uneven radii read as hand-drawn. */
+  --radius-sketch-sm: 4px 2px 5px 3px / 3px 5px 2px 4px;
+  --radius-sketch: 6px 3px 7px 4px / 4px 7px 3px 6px;
+  --radius-sketch-lg: 10px 4px 12px 5px / 5px 12px 4px 10px;
+
   --animate-spin-slow: spin 3s linear infinite;
 }
 
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--pencil);
+  --font-sans: var(--font-kalam), "Kalam", ui-rounded, system-ui, cursive;
+  --font-hand: var(--font-caveat), "Caveat", "Kalam", cursive;
+  --font-heading: var(--font-hand);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas;
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background-color: var(--paper);
+  background-image: var(--paper-noise);
+  color: var(--pencil);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -93,55 +128,282 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.1;
 }
 
-/* Minimalist Bounding Box removals */
-.no-border {
-  border: none !important;
+::selection {
+  background: rgba(254, 240, 138, 0.9);
+  color: var(--pencil);
 }
 
-.subtle-border {
-  border-color: rgba(120, 113, 108, 0.18);
+:focus-visible {
+  outline: 2px dashed var(--terracotta);
+  outline-offset: 2px;
 }
 
-.glass-morphism {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(120, 113, 108, 0.16);
+input::placeholder,
+textarea::placeholder {
+  color: var(--graphite);
+  opacity: 0.8;
 }
 
-.tambayan-weave {
-  background-image:
-    linear-gradient(90deg, rgba(168, 162, 158, 0.08) 1px, transparent 1px),
-    linear-gradient(0deg, rgba(168, 162, 158, 0.08) 1px, transparent 1px);
-  background-size: 34px 34px;
-}
+/* --------------------------------------------------------------------------
+   Sketch components
+   Use these before reaching for one-off Tailwind strings. Tailwind utilities
+   still override them (components layer sits below utilities).
+   -------------------------------------------------------------------------- */
 
-@keyframes thread-drift {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
+@layer components {
+  /* Surfaces ------------------------------------------------------------ */
+  .paper {
+    background-color: var(--paper);
+    background-image: var(--paper-noise);
   }
-  50% {
-    transform: translate3d(16px, -18px, 0) rotate(1.5deg);
+
+  .sketch-card {
+    background: var(--paper-warm);
+    border: 2px solid var(--pencil);
+    border-radius: var(--radius-sketch);
+    box-shadow: 4px 4px 0 var(--pencil);
+  }
+
+  .sketch-card-flat {
+    background: var(--paper-warm);
+    border: 2px solid var(--pencil);
+    border-radius: var(--radius-sketch);
+  }
+
+  .sketch-card-dashed {
+    background: rgba(255, 249, 240, 0.6);
+    border: 2px dashed rgba(28, 25, 23, 0.35);
+    border-radius: var(--radius-sketch);
+  }
+
+  .sketch-lift {
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .sketch-lift:hover {
+    transform: rotate(0deg) translate(-1px, -1px);
+    box-shadow: 6px 6px 0 var(--terracotta);
+  }
+
+  .sketch-divider {
+    border: none;
+    border-top: 2px dashed rgba(28, 25, 23, 0.18);
+  }
+
+  .sketch-modal-backdrop {
+    background: rgba(28, 25, 23, 0.45);
+  }
+
+  .sketch-modal {
+    background: var(--paper-warm);
+    border: 2px solid var(--pencil);
+    border-radius: var(--radius-sketch-lg);
+    box-shadow: 6px 6px 0 var(--pencil);
+  }
+
+  /* Washes: color at 20-40% opacity, like watercolor on pencil -------- */
+  .wash-yellow { background-color: rgba(254, 240, 138, 0.55); }
+  .wash-terracotta { background-color: rgba(194, 65, 12, 0.14); }
+  .wash-sky { background-color: rgba(37, 99, 235, 0.14); }
+  .wash-sage { background-color: rgba(21, 128, 61, 0.16); }
+  .wash-graphite { background-color: rgba(120, 113, 108, 0.14); }
+
+  /* Imperfection: keep to cards, buttons, badges. Never scroll areas,
+     inputs or long text blocks. */
+  .tilt-left { transform: rotate(-0.5deg); }
+  .tilt-right { transform: rotate(0.5deg); }
+  .tilt-left-sm { transform: rotate(-0.25deg); }
+  .tilt-right-sm { transform: rotate(0.25deg); }
+
+  /* Buttons ------------------------------------------------------------- */
+  .sketch-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-family: var(--font-hand);
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.1;
+    padding: 0.4rem 1rem;
+    color: var(--pencil);
+    background: var(--paper-warm);
+    border: 2px solid var(--pencil);
+    border-radius: var(--radius-sketch-sm);
+    box-shadow: 3px 3px 0 var(--pencil);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s;
+  }
+  .sketch-btn:hover:not(:disabled) {
+    transform: rotate(-0.5deg) translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--terracotta);
+  }
+  .sketch-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--pencil);
+  }
+  .sketch-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .sketch-btn-primary {
+    background: var(--pencil);
+    color: var(--paper);
+    box-shadow: 4px 4px 0 var(--terracotta);
+  }
+  .sketch-btn-primary:hover:not(:disabled) {
+    box-shadow: 5px 5px 0 var(--terracotta);
+  }
+
+  .sketch-btn-yellow {
+    background: var(--highlight);
+    color: var(--pencil);
+    box-shadow: 3px 3px 0 var(--terracotta);
+  }
+
+  .sketch-btn-danger {
+    background: var(--terracotta);
+    color: var(--paper);
+    box-shadow: 3px 3px 0 var(--pencil);
+  }
+  .sketch-btn-danger:hover:not(:disabled) {
+    box-shadow: 4px 4px 0 var(--pencil);
+  }
+
+  /* Quiet action: dashed outline that turns solid on hover. */
+  .sketch-btn-ghost {
+    background: transparent;
+    color: var(--pencil);
+    border: 2px dashed var(--graphite);
+    box-shadow: none;
+  }
+  .sketch-btn-ghost:hover:not(:disabled) {
+    border-style: solid;
+    border-color: var(--pencil);
+    box-shadow: none;
+    transform: rotate(0.4deg);
+  }
+
+  .sketch-btn-sm {
+    font-size: 1rem;
+    padding: 0.2rem 0.65rem;
+    box-shadow: 2px 2px 0 var(--pencil);
+  }
+
+  .sketch-btn-icon {
+    padding: 0.35rem;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  /* Form controls --------------------------------------------------------- */
+  .sketch-input {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    color: var(--pencil);
+    background: rgba(255, 249, 240, 0.85);
+    border: 2px solid var(--pencil);
+    border-radius: var(--radius-sketch-sm);
+    padding: 0.5rem 0.75rem;
+    transition: box-shadow 0.15s, background-color 0.15s;
+  }
+  .sketch-input:focus {
+    outline: none;
+    background: #fff;
+    box-shadow: 3px 3px 0 var(--terracotta);
+  }
+  .sketch-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    border-style: dashed;
+  }
+
+  .sketch-label {
+    display: block;
+    font-family: var(--font-hand);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-pencil-soft);
+    margin-bottom: 0.25rem;
+  }
+
+  /* Small marks ------------------------------------------------------------ */
+  .sketch-tag {
+    display: inline-block;
+    font-family: var(--font-hand);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 1px 8px;
+    background: var(--highlight);
+    color: var(--pencil);
+    border: 1.5px solid var(--pencil);
+    border-radius: 3px;
+    box-shadow: 2px 2px 0 var(--pencil);
+    transform: rotate(-1deg);
+  }
+
+  .sketch-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
+    font-family: var(--font-hand);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--terracotta);
+    border: 1.5px solid var(--pencil);
+    border-radius: 999px;
+  }
+
+  /* Margin annotation: "← new!" notes scribbled by a designer. */
+  .sketch-note {
+    font-family: var(--font-hand);
+    font-size: 0.95rem;
+    color: var(--terracotta);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Marker underline for key words in headings. */
+  .sketch-highlight {
+    background: linear-gradient(transparent 55%, rgba(254, 240, 138, 0.85) 55%);
+    padding: 0 4px;
+  }
+
+  /* Caveat swashes overhang the advance box; overflow:hidden would clip them. */
+  .font-hand.truncate {
+    padding-inline-end: 0.2em;
+  }
+
+  .sketch-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    color: var(--pencil);
+    background: rgba(254, 240, 138, 0.7);
+    border: 2px solid var(--pencil);
+    border-radius: 50%;
   }
 }
 
-@keyframes soft-float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.animate-thread-drift {
-  animation: thread-drift 14s ease-in-out infinite;
-}
-
-.animate-soft-float {
-  animation: soft-float 7s ease-in-out infinite;
-}
+/* --------------------------------------------------------------------------
+   Motion
+   -------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   *,

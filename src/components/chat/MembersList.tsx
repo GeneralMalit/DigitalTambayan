@@ -56,6 +56,9 @@ export default function MembersList({
     const [nicknameInput, setNicknameInput] = useState('')
     const [nicknameLoading, setNicknameLoading] = useState(false)
 
+    // Confirm dialog state (sketch-styled replacement for native confirm)
+    const [pendingConfirm, setPendingConfirm] = useState<{ message: string; confirmLabel: string; onConfirm: () => void } | null>(null)
+
     const isPersonalChat = room?.is_personal ?? false
     const isAdmin = currentUserRole === 'owner' || currentUserRole === 'admin'
 
@@ -132,8 +135,6 @@ export default function MembersList({
     const handleLeaveRoom = async () => {
         if (!room) return
 
-        if (!confirm('Are you sure you want to leave this room?')) return
-
         setActionLoading(true)
         try {
             const result = await chatService.leaveRoom(room.id, currentUserId)
@@ -188,8 +189,6 @@ export default function MembersList({
 
         const member = members.find(m => m.user_id === userId)
         if (!member) return
-
-        if (!confirm(`Remove ${member.username} from this room?`)) return
 
         setActionLoading(true)
         try {
@@ -268,8 +267,6 @@ export default function MembersList({
     const handleDeleteRoom = async () => {
         if (!room) return
 
-        if (!confirm(`Are you sure you want to delete "${room.name || 'this room'}"? This will delete all messages and cannot be undone.`)) return
-
         setActionLoading(true)
         try {
             await adminService.deleteRoom(room.id, currentUserId)
@@ -281,6 +278,42 @@ export default function MembersList({
         } finally {
             setActionLoading(false)
         }
+    }
+
+    // Confirm dialog openers. Each stores the original action to run on confirm.
+    const askLeaveRoom = () => {
+        setPendingConfirm({
+            message: 'Are you sure you want to leave this room?',
+            confirmLabel: 'Leave',
+            onConfirm: handleLeaveRoom
+        })
+    }
+
+    const askRemoveMember = (userId: string) => {
+        const member = members.find(m => m.user_id === userId)
+        if (!member) return
+
+        setPendingConfirm({
+            message: `Remove ${member.username} from this room?`,
+            confirmLabel: 'Remove',
+            onConfirm: () => handleRemoveMember(userId)
+        })
+    }
+
+    const askDeleteRoom = () => {
+        if (!room) return
+
+        setPendingConfirm({
+            message: `Are you sure you want to delete "${room.name || 'this room'}"? This will delete all messages and cannot be undone.`,
+            confirmLabel: 'Delete',
+            onConfirm: handleDeleteRoom
+        })
+    }
+
+    const handleConfirm = () => {
+        const pending = pendingConfirm
+        setPendingConfirm(null)
+        pending?.onConfirm()
     }
 
     const openAddMemberModal = async () => {
@@ -447,18 +480,18 @@ export default function MembersList({
             <>
                 {/* Backdrop */}
                 <div
-                    className="fixed inset-0 bg-stone-950/45 z-40"
+                    className="fixed inset-0 z-40 sketch-modal-backdrop"
                     onClick={onClose}
                 />
 
                 {/* Sidebar Panel - Personal Chat Panel */}
-                <div className="fixed right-0 top-0 h-full w-80 bg-white border-l border-stone-200 z-50 transform transition-transform duration-300 overflow-hidden flex flex-col shadow-lg">
+                <div className="fixed right-0 top-0 h-full w-80 z-50 transform transition-transform duration-300 overflow-hidden flex flex-col paper border-l-2 border-pencil">
                     {/* Header */}
-                    <div className="flex items-center justify-between p-4 border-b border-stone-200">
-                        <h3 className="text-lg font-semibold text-stone-950">Personal Chat</h3>
+                    <div className="flex items-center justify-between p-4 border-b-2 border-dashed border-pencil/30">
+                        <h3 className="font-hand text-2xl font-bold text-pencil">Personal Chat</h3>
                         <button
                             onClick={onClose}
-                            className="p-1 text-stone-500 hover:bg-stone-100 hover:text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-lg transition-colors"
+                            className="sketch-btn sketch-btn-icon"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                 <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -468,11 +501,11 @@ export default function MembersList({
 
                     {/* Error Message */}
                     {error && (
-                        <div className="mx-4 mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                        <div className="mx-4 mt-4 p-3 rounded-sketch-sm border-2 border-dashed border-terracotta wash-terracotta text-sm text-pencil">
                             {error}
                             <button
                                 onClick={() => setError(null)}
-                                className="ml-2 text-red-700 hover:text-red-900 underline-offset-2 hover:underline"
+                                className="sketch-btn sketch-btn-sm ml-2"
                             >
                                 Dismiss
                             </button>
@@ -482,21 +515,21 @@ export default function MembersList({
                     {/* Members with Nicknames */}
                     <div className="flex-1 overflow-y-auto p-4">
                         <div className="mb-4">
-                            <h4 className="text-xs text-stone-500 uppercase tracking-wide mb-3">
+                            <h4 className="font-hand text-xl font-bold text-pencil">
                                 {UI_STRINGS.nicknames.editNicknames}
                             </h4>
-                            <p className="text-xs text-stone-500 mb-4">
+                            <p className="text-sm text-graphite mb-4">
                                 Set nicknames for this conversation. Only you will see these names.
                             </p>
                         </div>
 
                         {loading ? (
                             <div className="flex items-center justify-center py-8">
-                                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                                <div className="animate-spin rounded-full h-6 w-6 border-2 border-pencil/30 border-t-terracotta"></div>
                             </div>
                         ) : members.length === 0 ? (
-                            <div className="text-center py-8 text-stone-500">
-                                <p className="text-sm">No members found</p>
+                            <div className="text-center py-8 text-graphite">
+                                <p className="font-hand text-lg">No members found</p>
                             </div>
                         ) : (
                             <ul className="space-y-3">
@@ -508,10 +541,10 @@ export default function MembersList({
                                     return (
                                         <li
                                             key={member.user_id}
-                                            className="flex items-center gap-3 p-3 rounded-lg bg-stone-50 border border-stone-200"
+                                            className="flex items-center gap-3 p-3 sketch-card-flat"
                                         >
                                             {/* Avatar */}
-                                            <div className="w-10 h-10 rounded-full overflow-hidden bg-blue-600 flex items-center justify-center text-white text-sm font-medium shrink-0 ring-1 ring-blue-100">
+                                            <div className="sketch-avatar w-10 h-10 text-base">
                                                 {member.avatar_url ? (
                                                     <img
                                                         src={member.avatar_url}
@@ -525,19 +558,19 @@ export default function MembersList({
 
                                             {/* Name and Nickname */}
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-sm font-medium text-stone-950 truncate">
+                                                <p className="font-hand text-lg font-semibold text-pencil truncate">
                                                     {member.username}
                                                     {isCurrentUser && (
-                                                        <span className="text-stone-500 text-xs ml-1">(you)</span>
+                                                        <span className="text-graphite text-sm ml-1">(you)</span>
                                                     )}
                                                 </p>
                                                 {currentNickname && !isEditingThis && (
-                                                    <p className="text-xs text-blue-700">
+                                                    <p className="text-sm text-sky">
                                                         {UI_STRINGS.nicknames.nickname}: {currentNickname}
                                                     </p>
                                                 )}
                                                 {!currentNickname && !isEditingThis && (
-                                                    <p className="text-xs text-stone-500">
+                                                    <p className="text-sm text-graphite">
                                                         {UI_STRINGS.nicknames.noNickname}
                                                     </p>
                                                 )}
@@ -551,7 +584,7 @@ export default function MembersList({
                                                             onChange={(e) => setNicknameInput(e.target.value)}
                                                             onKeyDown={(e) => handleNicknameKeyDown(e, member.user_id)}
                                                             placeholder={UI_STRINGS.nicknames.placeholder}
-                                                            className="flex-1 min-w-0 bg-white border border-stone-200 rounded px-2 py-1 text-sm text-stone-950 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                            className="sketch-input flex-1 min-w-0 py-1 px-2 text-sm"
                                                             autoFocus
                                                             disabled={nicknameLoading}
                                                             maxLength={50}
@@ -559,7 +592,7 @@ export default function MembersList({
                                                         <button
                                                             onClick={() => handleSaveNickname(member.user_id)}
                                                             disabled={nicknameLoading}
-                                                            className="p-1.5 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded transition-colors disabled:opacity-50 shrink-0"
+                                                            className="sketch-btn sketch-btn-icon sketch-btn-primary shrink-0"
                                                             title="Save nickname"
                                                         >
                                                             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -574,7 +607,7 @@ export default function MembersList({
                                             {!isEditingThis && (
                                                 <button
                                                     onClick={() => handleStartEditNickname(member.user_id, currentNickname)}
-                                                    className="p-1.5 text-stone-500 hover:text-stone-900 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded transition-colors"
+                                                    className="sketch-btn sketch-btn-icon shrink-0"
                                                     title={UI_STRINGS.nicknames.setNickname}
                                                 >
                                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -597,18 +630,18 @@ export default function MembersList({
         <>
             {/* Backdrop */}
             <div
-                className="fixed inset-0 bg-stone-950/45 z-40"
+                className="fixed inset-0 z-40 sketch-modal-backdrop"
                 onClick={onClose}
             />
 
             {/* Sidebar Panel */}
-            <div className="fixed right-0 top-0 h-full w-80 bg-white border-l border-stone-200 z-50 transform transition-transform duration-300 overflow-hidden flex flex-col shadow-lg">
+            <div className="fixed right-0 top-0 h-full w-80 z-50 transform transition-transform duration-300 overflow-hidden flex flex-col paper border-l-2 border-pencil">
                 {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b border-stone-200">
-                    <h3 className="text-lg font-semibold text-stone-950">Group Chat</h3>
+                <div className="flex items-center justify-between p-4 border-b-2 border-dashed border-pencil/30">
+                    <h3 className="font-hand text-2xl font-bold text-pencil">Group Chat</h3>
                     <button
                         onClick={onClose}
-                        className="p-1 text-stone-500 hover:bg-stone-100 hover:text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-lg transition-colors"
+                        className="sketch-btn sketch-btn-icon"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                             <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -618,8 +651,8 @@ export default function MembersList({
 
                 {/* Group Name Section - Only for group chats, all members can edit */}
                 {!isPersonalChat && (
-                    <div className="px-4 py-3 border-b border-stone-200">
-                        <label className="text-xs text-stone-500 uppercase tracking-wide">
+                    <div className="px-4 py-3 border-b-2 border-dashed border-pencil/30">
+                        <label className="sketch-label">
                             Group Name
                         </label>
                         {isEditingName ? (
@@ -630,14 +663,14 @@ export default function MembersList({
                                     onChange={(e) => setNewRoomName(e.target.value)}
                                     onKeyDown={handleNameKeyDown}
                                     placeholder="Enter group name"
-                                    className="flex-1 bg-white border border-stone-200 rounded-lg px-3 py-1.5 text-stone-950 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    className="sketch-input flex-1 min-w-0 py-1.5 text-sm"
                                     autoFocus
                                     disabled={nameEditLoading}
                                 />
                                 <button
                                     onClick={handleSaveRoomName}
                                     disabled={nameEditLoading || !newRoomName.trim()}
-                                    className="p-1.5 text-emerald-700 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded transition-colors disabled:opacity-50"
+                                    className="sketch-btn sketch-btn-icon sketch-btn-primary shrink-0"
                                     title="Save"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -647,7 +680,7 @@ export default function MembersList({
                                 <button
                                     onClick={handleCancelEditName}
                                     disabled={nameEditLoading}
-                                    className="p-1.5 text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 rounded transition-colors disabled:opacity-50"
+                                    className="sketch-btn sketch-btn-icon sketch-btn-ghost shrink-0"
                                     title="Cancel"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -656,13 +689,13 @@ export default function MembersList({
                                 </button>
                             </div>
                         ) : (
-                            <div className="flex items-center justify-between mt-1">
-                                <span className="text-stone-950 font-medium truncate">
+                            <div className="flex items-center justify-between gap-2 mt-1">
+                                <span className="font-hand text-xl font-bold text-pencil truncate">
                                     {room?.name || 'Unnamed Group'}
                                 </span>
                                 <button
                                     onClick={handleStartEditName}
-                                    className="p-1.5 text-stone-500 hover:text-stone-900 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded transition-colors"
+                                    className="sketch-btn sketch-btn-icon shrink-0"
                                     title="Edit group name"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -676,11 +709,11 @@ export default function MembersList({
 
                 {/* Error Message */}
                 {error && (
-                    <div className="mx-4 mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                    <div className="mx-4 mt-4 p-3 rounded-sketch-sm border-2 border-dashed border-terracotta wash-terracotta text-sm text-pencil">
                         {error}
                         <button
                             onClick={() => setError(null)}
-                            className="ml-2 text-red-700 hover:text-red-900 underline-offset-2 hover:underline"
+                            className="sketch-btn sketch-btn-sm ml-2"
                         >
                             Dismiss
                         </button>
@@ -688,20 +721,20 @@ export default function MembersList({
                 )}
 
                 {/* Nicknames Section */}
-                <div className="px-4 py-3 border-b border-stone-200">
-                    <div className="flex items-center justify-between">
-                        <label className="text-xs text-stone-500 uppercase tracking-wide">
+                <div className="px-4 py-3 border-b-2 border-dashed border-pencil/30">
+                    <div className="flex items-center justify-between gap-2">
+                        <label className="sketch-label mb-0">
                             {UI_STRINGS.nicknames.editNicknames}
                         </label>
                         <button
                             onClick={() => setIsEditingNicknames(!isEditingNicknames)}
-                            className="text-xs text-blue-700 hover:text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded transition-colors"
+                            className="sketch-btn sketch-btn-sm"
                         >
                             {isEditingNicknames ? UI_STRINGS.common.cancel : UI_STRINGS.nicknames.editNicknames}
                         </button>
                     </div>
                     {!isEditingNicknames && (
-                        <p className="text-xs text-stone-500 mt-1">
+                        <p className="text-sm text-graphite mt-1">
                             {Object.keys(nicknames).length > 0
                                 ? `${Object.keys(nicknames).length} nickname(s) set`
                                 : UI_STRINGS.nicknames.noNickname
@@ -710,7 +743,7 @@ export default function MembersList({
                     )}
                     {isEditingNicknames && (
                         <div className="mt-3 space-y-2">
-                            <p className="text-xs text-stone-500 mb-2">
+                            <p className="text-sm text-graphite mb-2">
                                 Set nicknames for members. Only you will see these names.
                             </p>
                             {members.map((member) => {
@@ -718,14 +751,14 @@ export default function MembersList({
                                 const isEditingThis = editingNicknameFor === member.user_id
 
                                 return (
-                                    <div key={member.user_id} className="flex items-center gap-2 p-2 bg-stone-50 border border-stone-200 rounded">
-                                        <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-medium shrink-0">
+                                    <div key={member.user_id} className="flex items-center gap-2 p-2 sketch-card-flat">
+                                        <div className="sketch-avatar w-8 h-8 text-sm">
                                             {member.username?.charAt(0).toUpperCase() || '?'}
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-xs text-stone-950 truncate">{member.username}</p>
+                                            <p className="font-hand text-base text-pencil truncate">{member.username}</p>
                                             {currentNickname && !isEditingThis && (
-                                                <p className="text-xs text-blue-700">{currentNickname}</p>
+                                                <p className="text-sm text-sky">{currentNickname}</p>
                                             )}
                                             {isEditingThis && (
                                                 <div className="flex items-center gap-1 mt-1">
@@ -735,7 +768,7 @@ export default function MembersList({
                                                         onChange={(e) => setNicknameInput(e.target.value)}
                                                         onKeyDown={(e) => handleNicknameKeyDown(e, member.user_id)}
                                                         placeholder={UI_STRINGS.nicknames.placeholder}
-                                                        className="flex-1 bg-white border border-stone-200 rounded px-2 py-0.5 text-xs text-stone-950 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        className="sketch-input flex-1 min-w-0 py-0.5 px-2 text-sm"
                                                         autoFocus
                                                         disabled={nicknameLoading}
                                                         maxLength={50}
@@ -743,10 +776,10 @@ export default function MembersList({
                                                     <button
                                                         onClick={() => handleSaveNickname(member.user_id)}
                                                         disabled={nicknameLoading}
-                                                        className="p-1 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded"
+                                                        className="sketch-btn sketch-btn-icon sketch-btn-primary h-8 w-8 p-1.5 shrink-0"
                                                         title="Save nickname"
                                                     >
-                                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                                                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                                         </svg>
                                                     </button>
@@ -756,10 +789,10 @@ export default function MembersList({
                                         {!isEditingThis && (
                                             <button
                                                 onClick={() => handleStartEditNickname(member.user_id, currentNickname)}
-                                                className="p-1 text-stone-500 hover:text-stone-900 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded transition-colors"
+                                                className="sketch-btn sketch-btn-icon h-8 w-8 p-1.5 shrink-0"
                                                 title={UI_STRINGS.nicknames.setNickname}
                                             >
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                                                     <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                                                 </svg>
                                             </button>
@@ -773,26 +806,26 @@ export default function MembersList({
 
                 {/* Group Photo Section (Group chats only) */}
                 {!isPersonalChat && room && (
-                    <div className="p-4 border-b border-stone-200 space-y-4">
+                    <div className="p-4 border-b-2 border-dashed border-pencil/30 space-y-4">
                         <div className="flex items-center gap-4">
-                            <div className="relative">
+                            <div className="relative shrink-0">
                                 {room.photo_url ? (
                                     <img
                                         src={room.photo_url}
                                         alt={room.name}
-                                        className="w-16 h-16 rounded-lg object-cover ring-2 ring-stone-200"
+                                        className="w-16 h-16 rounded-sketch object-cover border-2 border-pencil shadow-hard-sm tilt-left-sm outline-2 outline-dashed outline-offset-3 outline-graphite"
                                     />
                                 ) : (
-                                    <div className="w-16 h-16 rounded-lg bg-blue-600 flex items-center justify-center text-white ring-2 ring-blue-100">
+                                    <div className="w-16 h-16 rounded-sketch border-2 border-dashed border-pencil wash-sky flex items-center justify-center text-pencil tilt-right-sm outline-2 outline-dashed outline-offset-3 outline-graphite">
                                         <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" viewBox="0 0 20 20" fill="currentColor">
                                             <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3.005 3.005 0 013.75-2.906z" />
                                         </svg>
                                     </div>
                                 )}
                             </div>
-                            <div className="flex-1 space-y-1">
-                                <h4 className="text-sm font-semibold text-stone-950">Group Photo</h4>
-                                <p className="text-xs text-stone-500">Standardize your group identity</p>
+                            <div className="flex-1 min-w-0 space-y-1">
+                                <h4 className="font-hand text-xl font-bold text-pencil">Group Photo</h4>
+                                <p className="text-sm text-graphite">Standardize your group identity</p>
                             </div>
                             {isAdmin && (
                                 <button
@@ -809,13 +842,12 @@ export default function MembersList({
                                         }
                                         input.click()
                                     }}
-                                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white hover:bg-stone-50 text-stone-600 hover:text-stone-950 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors border border-stone-200"
+                                    className="sketch-btn sketch-btn-icon shrink-0"
                                     title="Change group photo"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                         <path fillRule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
                                     </svg>
-
                                 </button>
                             )}
                         </div>
@@ -823,17 +855,17 @@ export default function MembersList({
                 )}
 
                 {/* Members List */}
-                <div className="flex-1 overflow-y-auto">
+                <div className="flex-1 overflow-y-auto p-3">
                     {loading ? (
                         <div className="flex items-center justify-center py-8">
-                            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                            <div className="animate-spin rounded-full h-6 w-6 border-2 border-pencil/30 border-t-terracotta"></div>
                         </div>
                     ) : members.length === 0 ? (
-                        <div className="text-center py-8 text-stone-500">
-                            <p className="text-sm">No members yet</p>
+                        <div className="text-center py-8 text-graphite">
+                            <p className="font-hand text-lg">No members yet</p>
                         </div>
                     ) : (
-                        <ul className="space-y-1">
+                        <ul className="space-y-2">
                             {members.map((member) => {
                                 const isCurrentUser = member.user_id === currentUserId
                                 const isMemberAdmin = member.role === 'owner' || member.role === 'admin'
@@ -841,7 +873,7 @@ export default function MembersList({
                                 return (
                                     <li
                                         key={member.user_id}
-                                        className="flex items-center gap-3 p-2 rounded-lg hover:bg-stone-50 transition-colors"
+                                        className="flex items-center gap-3 p-2 sketch-card-flat"
                                     >
                                         {/* Avatar */}
                                         <button
@@ -856,7 +888,7 @@ export default function MembersList({
                                                     })
                                                 }
                                             }}
-                                            className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-medium shrink-0 hover:ring-2 hover:ring-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all overflow-hidden"
+                                            className="sketch-avatar w-10 h-10 text-base cursor-pointer hover:shadow-hard-sm transition-shadow"
                                         >
                                             {member.avatar_url ? (
                                                 <img
@@ -871,33 +903,35 @@ export default function MembersList({
 
                                         {/* Name and Role */}
                                         <div className="flex-1 min-w-0">
-                                            <div className="flex items-center gap-2">
-                                                <p className="text-sm font-medium text-stone-950 truncate">
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <p className="font-hand text-lg font-semibold text-pencil truncate">
                                                     {getDisplayName(member)}
                                                     {isCurrentUser && (
-                                                        <span className="text-stone-500 text-xs ml-1">(you)</span>
+                                                        <span className="text-graphite text-sm ml-1">(you)</span>
                                                     )}
                                                 </p>
                                                 {nicknames[member.user_id] && (
-                                                    <span className="text-xs text-stone-500 truncate">
+                                                    <span className="text-sm text-graphite truncate">
                                                         ({member.username})
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-xs text-stone-500 capitalize">
-                                                {member.role}
-                                            </p>
+                                            <div className="mt-1">
+                                                <span className="sketch-tag transform-none text-sm capitalize">
+                                                    {member.role}
+                                                </span>
+                                            </div>
                                         </div>
 
                                         {/* Actions (for admins in group chats) */}
                                         {!isPersonalChat && isAdmin && !isCurrentUser && (
-                                            <div className="flex items-center gap-1">
+                                            <div className="flex items-center gap-1 shrink-0">
                                                 {/* Promote/Demote */}
                                                 {isMemberAdmin ? (
                                                     <button
                                                         onClick={() => handleDemoteFromAdmin(member.user_id)}
                                                         disabled={actionLoading}
-                                                        className="p-1.5 text-xs text-amber-700 hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-500 rounded transition-colors disabled:opacity-50"
+                                                        className="sketch-btn sketch-btn-icon sketch-btn-yellow h-8 w-8 p-1.5"
                                                         title="Remove admin"
                                                     >
                                                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -908,7 +942,7 @@ export default function MembersList({
                                                     <button
                                                         onClick={() => handlePromoteToAdmin(member.user_id)}
                                                         disabled={actionLoading}
-                                                        className="p-1.5 text-xs text-emerald-700 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded transition-colors disabled:opacity-50"
+                                                        className="sketch-btn sketch-btn-icon sketch-btn-primary h-8 w-8 p-1.5"
                                                         title="Make admin"
                                                     >
                                                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -919,9 +953,9 @@ export default function MembersList({
 
                                                 {/* Remove */}
                                                 <button
-                                                    onClick={() => handleRemoveMember(member.user_id)}
+                                                    onClick={() => askRemoveMember(member.user_id)}
                                                     disabled={actionLoading}
-                                                    className="p-1.5 text-xs text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 rounded transition-colors disabled:opacity-50"
+                                                    className="sketch-btn sketch-btn-icon sketch-btn-danger h-8 w-8 p-1.5"
                                                     title="Remove member"
                                                 >
                                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -938,13 +972,13 @@ export default function MembersList({
                 </div>
 
                 {/* Footer Actions */}
-                <div className="p-4 border-t border-stone-200 space-y-2">
+                <div className="p-4 border-t-2 border-dashed border-pencil/30 space-y-3">
                     {/* Add Member Button (Admin only in group chats) */}
                     {!isPersonalChat && isAdmin && (
                         <button
                             onClick={openAddMemberModal}
                             disabled={actionLoading}
-                            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors disabled:opacity-50"
+                            className="sketch-btn sketch-btn-primary w-full py-2.5"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                 <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />
@@ -956,9 +990,9 @@ export default function MembersList({
                     {/* Leave Room Button - Only show for group chats, not personal chats */}
                     {!isPersonalChat && (
                         <button
-                            onClick={handleLeaveRoom}
+                            onClick={askLeaveRoom}
                             disabled={actionLoading}
-                            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-medium focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors disabled:opacity-50"
+                            className="sketch-btn sketch-btn-ghost w-full py-2.5"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                 <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1V4a1 1 0 00-1-1H3zm11 4.414l-4.293 4.293a1 1 0 01-1.414 0L4 7.414 5.414 6l3.293 3.293L13 5l1 2.414z" clipRule="evenodd" />
@@ -970,9 +1004,9 @@ export default function MembersList({
                     {/* Delete Room Button - Only for room owners, not personal chats */}
                     {!isPersonalChat && currentUserRole === 'owner' && (
                         <button
-                            onClick={handleDeleteRoom}
+                            onClick={askDeleteRoom}
                             disabled={actionLoading}
-                            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors disabled:opacity-50"
+                            className="sketch-btn sketch-btn-danger w-full py-2.5"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                 <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
@@ -984,7 +1018,7 @@ export default function MembersList({
 
                 {/* Member Count */}
                 <div className="px-4 pb-4">
-                    <p className="text-sm text-stone-500">
+                    <p className="font-hand text-lg text-graphite">
                         {members.length} {members.length === 1 ? 'member' : 'members'}
                     </p>
                 </div>
@@ -993,13 +1027,13 @@ export default function MembersList({
             {/* Add Member Modal */}
             {
                 isAddMemberOpen && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-stone-950/45 backdrop-blur-sm">
-                        <div className="w-full max-w-md rounded-lg border border-stone-200 bg-white shadow-lg">
-                            <div className="flex items-center justify-between p-4 border-b border-stone-200">
-                                <h3 className="text-lg font-semibold text-stone-950">Add Member</h3>
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sketch-modal-backdrop">
+                        <div className="w-full max-w-md sketch-modal">
+                            <div className="flex items-center justify-between p-4 border-b-2 border-dashed border-pencil/30">
+                                <h3 className="font-hand text-2xl font-bold text-pencil">Add Member</h3>
                                 <button
                                     onClick={() => setIsAddMemberOpen(false)}
-                                    className="p-1 text-stone-500 hover:bg-stone-100 hover:text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-lg transition-colors"
+                                    className="sketch-btn sketch-btn-icon"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                         <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -1009,7 +1043,7 @@ export default function MembersList({
 
                             <div className="max-h-80 overflow-y-auto p-2">
                                 {availableUsers.length === 0 ? (
-                                    <div className="p-4 text-center text-stone-500 text-sm">
+                                    <div className="p-4 text-center font-hand text-lg text-graphite">
                                         No users available to add
                                     </div>
                                 ) : (
@@ -1018,15 +1052,47 @@ export default function MembersList({
                                             key={user.id}
                                             onClick={() => handleAddMember(user.id)}
                                             disabled={actionLoading}
-                                            className="w-full flex items-center gap-3 p-3 hover:bg-stone-50 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-lg transition-colors disabled:opacity-50"
+                                            className="w-full flex items-center gap-3 p-3 rounded-sketch-sm border-2 border-transparent hover:border-dashed hover:border-pencil/40 transition-colors disabled:opacity-50"
                                         >
-                                            <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-medium">
+                                            <div className="sketch-avatar w-10 h-10 text-base">
                                                 {user.username.charAt(0).toUpperCase()}
                                             </div>
-                                            <span className="text-sm text-stone-800">{user.username}</span>
+                                            <span className="font-hand text-lg text-pencil">{user.username}</span>
                                         </button>
                                     ))
                                 )}
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+
+            {/* Confirm Dialog */}
+            {
+                pendingConfirm && (
+                    <div
+                        className="fixed inset-0 z-[70] flex items-center justify-center p-4 sketch-modal-backdrop"
+                        onClick={() => setPendingConfirm(null)}
+                    >
+                        <div
+                            className="w-full max-w-sm sketch-modal p-5 space-y-4"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <p className="font-hand text-xl text-pencil">{pendingConfirm.message}</p>
+                            <div className="flex justify-end gap-2">
+                                <button
+                                    onClick={() => setPendingConfirm(null)}
+                                    className="sketch-btn sketch-btn-ghost"
+                                >
+                                    {UI_STRINGS.common.cancel}
+                                </button>
+                                <button
+                                    onClick={handleConfirm}
+                                    disabled={actionLoading}
+                                    className="sketch-btn sketch-btn-danger"
+                                >
+                                    {pendingConfirm.confirmLabel}
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -1077,4 +1143,3 @@ export default function MembersList({
         </>
     )
 }
-

@@ -1,16 +1,20 @@
-import { Inter, Outfit } from "next/font/google";
+import { Caveat, Kalam } from "next/font/google";
 import React from "react";
 import "./globals.css";
 import { APP_VERSION } from "@/lib/appMeta";
 
-const inter = Inter({
-  variable: "--font-inter",
+const caveat = Caveat({
+  variable: "--font-caveat",
   subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  display: "swap",
 });
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const kalam = Kalam({
+  variable: "--font-kalam",
   subsets: ["latin"],
+  weight: ["300", "400", "700"],
+  display: "swap",
 });
 
 import type { Metadata } from "next";
@@ -28,14 +32,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.variable} ${outfit.variable} font-sans antialiased`}
+        className={`${caveat.variable} ${kalam.variable} font-sans antialiased`}
         suppressHydrationWarning={true}
       >
-        <div className="h-screen flex flex-col overflow-hidden bg-[#fbfaf7] text-[#1d1b18]">
+        <div className="h-screen flex flex-col overflow-hidden text-pencil">
           <main className="flex-1 relative overflow-hidden">
             {children}
           </main>
-          <footer className="shrink-0 w-full py-2.5 text-center text-[10px] text-stone-500 bg-white/85 border-t border-stone-200/80">
+          <footer className="shrink-0 w-full py-1 text-center font-hand text-sm text-graphite paper border-t-2 border-dashed border-pencil/20">
             (c) 2026 Digital Tambayan by General Malit - v{APP_VERSION}
           </footer>
         </div>

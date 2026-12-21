@@ -264,24 +264,24 @@ export default function RoomSidebar({
 
     return (
         <>
-            <div className="w-72 h-full bg-white border-r border-stone-200 flex flex-col transition-all duration-300">
+            <div className="w-72 h-full paper border-r-2 border-pencil flex flex-col transition-all duration-300">
                 {/* Header */}
-                <div className="px-6 py-7 space-y-5">
-                    <h2 className="text-2xl font-semibold tracking-tight text-stone-950 font-heading">{UI_STRINGS.sidebar.messages}</h2>
+                <div className="px-6 pt-6 pb-5 space-y-5">
+                    <h2 className="font-hand text-3xl font-bold leading-none text-pencil"><span className="sketch-highlight">{UI_STRINGS.sidebar.messages}</span></h2>
 
                     {/* Search */}
-                    <div className="relative group">
+                    <div className="relative">
                         <input
                             type="text"
                             placeholder={UI_STRINGS.sidebar.searchPlaceholder}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             onFocus={loadUsers} // Load users when user starts searching
-                            className="w-full rounded-lg border border-stone-200 bg-stone-50 py-2.5 px-4 pl-10 text-sm text-stone-900 placeholder:text-stone-400 outline-none transition-all hover:border-stone-300 focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                            className="sketch-input py-2 pl-10 pr-4"
                         />
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
-                            className="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"
+                            className="h-4 w-4 text-graphite absolute left-3 top-1/2 -translate-y-1/2"
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
@@ -292,36 +292,38 @@ export default function RoomSidebar({
                 </div>
 
                 {/* Room List */}
-                <div className="flex-1 overflow-y-auto">
+                <div className="flex-1 overflow-y-auto custom-scrollbar">
                     {loading ? (
-                        <div className="flex items-center justify-center py-8">
-                            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                        <div className="flex flex-col items-center justify-center gap-2 py-8">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 animate-spin text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden="true">
+                                <path d="M12 3a9 9 0 1 1-9 9" />
+                            </svg>
                         </div>
                     ) : (
                         <>
                             {/* Search Results - Users */}
                             {isSearching && filteredUsers.length > 0 && (
-                                <div className="mb-2">
-                                    <div className="px-4 py-2 text-xs font-semibold text-stone-500 uppercase tracking-wider">
+                                <div className="sketch-card mx-4 mt-1 mb-4 overflow-hidden">
+                                    <div className="px-4 pt-2 pb-1 font-hand text-lg font-bold text-pencil-soft">
                                         {UI_STRINGS.sidebar.users}
                                     </div>
                                     {filteredUsers.map((user) => (
                                         <button
                                             key={user.id}
                                             onClick={() => handleUserSelect(user)}
-                                            className="w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-stone-50"
+                                            className="w-full flex items-center gap-3 px-4 py-2.5 text-left border-t-[1.5px] border-dashed border-pencil/20 transition-colors hover:bg-paper"
                                         >
                                             {/* Avatar */}
-                                            <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium shrink-0">
+                                            <div className="sketch-avatar h-10 w-10 text-xl">
                                                 {user.username.charAt(0).toUpperCase()}
                                             </div>
 
                                             {/* User Info */}
                                             <div className="flex-1 min-w-0 text-left">
-                                                <p className="text-sm font-medium text-stone-950 truncate">
+                                                <p className="font-hand text-xl font-bold leading-tight text-pencil truncate">
                                                     {user.username}
                                                 </p>
-                                                <p className="text-xs text-blue-600 truncate mt-0.5">
+                                                <p className="font-hand text-base leading-tight text-terracotta truncate">
                                                     {UI_STRINGS.sidebar.startConversation}
                                                 </p>
                                             </div>
@@ -332,8 +334,11 @@ export default function RoomSidebar({
 
                             {/* Personal Chats Section */}
                             {(!isSearching || personalChats.length > 0) && (
-                                <div className="mb-2">
-                                    <div className="px-4 py-2 text-xs font-semibold text-stone-500 uppercase tracking-wider">
+                                <div className="mb-3">
+                                    <div className="flex items-center gap-2 px-4 pt-3 pb-1 font-hand text-lg font-bold text-pencil-soft">
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <path d="M4 6.5c0-1.4 1.1-2.5 2.5-2.5h11c1.4 0 2.5 1.1 2.5 2.5v7c0 1.4-1.1 2.5-2.5 2.5h-6.2L7 21v-3.5c-1.7-.4-3-1.7-3-3.5v-7.5z" />
+                                        </svg>
                                         {UI_STRINGS.sidebar.directMessages}
                                     </div>
                                     {personalChats.map((room) => {
@@ -342,45 +347,48 @@ export default function RoomSidebar({
                                             <button
                                                 key={room.id}
                                                 onClick={() => handleRoomClick(room)}
-                                                className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-stone-50 ${currentRoomId === room.id ? 'bg-blue-50 border-r-2 border-blue-500' : ''
-                                                    }`}
+                                                className={`relative w-full flex items-center gap-3 px-4 py-3 text-left border-b-[1.5px] border-dashed border-pencil/20 transition-colors ${currentRoomId === room.id ? 'wash-yellow' : 'hover:bg-paper-warm'}`}
                                             >
+                                                {currentRoomId === room.id && (
+                                                    <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-pencil" />
+                                                )}
+
                                                 {/* Avatar */}
-                                                <div className="relative">
+                                                <div className="relative shrink-0">
                                                     {room.photo_url ? (
                                                         <img
                                                             src={room.photo_url}
                                                             alt={displayNames[room.id] || room.name || ''}
-                                                            className="w-10 h-10 rounded-full object-cover ring-1 ring-stone-200"
+                                                            className="sketch-avatar h-10 w-10 object-cover"
                                                         />
                                                     ) : (
-                                                        <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium shrink-0 ring-1 ring-stone-200">
+                                                        <div className="sketch-avatar h-10 w-10 text-xl">
                                                             {(displayNames[room.id] || '?').charAt(0).toUpperCase()}
                                                         </div>
                                                     )}
                                                     {isUnread && (
-                                                        <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-orange-500 rounded-full border-2 border-white" />
+                                                        <div className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full border-[1.5px] border-pencil bg-highlight" />
                                                     )}
                                                 </div>
 
                                                 {/* Room Info */}
                                                 <div className="flex-1 min-w-0 text-left">
                                                     <div className="flex items-center justify-between gap-2">
-                                                        <p className={`text-sm font-medium text-stone-950 truncate ${isUnread ? 'font-bold' : ''}`}>
+                                                        <p className={`font-hand text-xl leading-tight text-pencil truncate ${isUnread ? 'font-bold' : 'font-semibold'}`}>
                                                             {displayNames[room.id] || UI_STRINGS.common.loading}
                                                         </p>
                                                         <div className="flex items-center gap-1">
                                                             {room.last_message_at && (
-                                                                <span className={`text-[10px] whitespace-nowrap ${isUnread ? 'text-blue-600 font-semibold' : 'text-stone-400'}`}>
+                                                                <span className={`font-hand text-base leading-tight whitespace-nowrap ${isUnread ? 'font-bold text-terracotta' : 'text-graphite'}`}>
                                                                     {formatLastMessage(room.last_message_at)}
                                                                 </span>
                                                             )}
                                                         </div>
                                                     </div>
-                                                    <p className={`text-xs truncate mt-0.5 ${isUnread ? 'font-semibold text-stone-800' : 'text-stone-500'}`}>
+                                                    <p className={`text-sm truncate mt-0.5 ${isUnread ? 'font-bold text-pencil' : 'text-pencil-soft'}`}>
                                                         {room.last_message_content ? (
                                                             <>
-                                                                <span className="text-stone-500">{room.last_message_sender}: </span>
+                                                                <span className="text-graphite">{room.last_message_sender}: </span>
                                                                 {room.last_message_content}
                                                             </>
                                                         ) : (
@@ -396,8 +404,14 @@ export default function RoomSidebar({
 
                             {/* Group Chats Section */}
                             {(!isSearching || groupChats.length > 0) && (
-                                <div className="mb-2">
-                                    <div className="px-4 py-2 text-xs font-semibold text-stone-500 uppercase tracking-wider">
+                                <div className="mb-3">
+                                    <div className="flex items-center gap-2 px-4 pt-3 pb-1 font-hand text-lg font-bold text-pencil-soft">
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <circle cx="9" cy="8.5" r="3" />
+                                            <path d="M3.5 20c.3-3.2 2.4-5.3 5.5-5.3s5.2 2.1 5.5 5.3" />
+                                            <path d="M15.2 5.8a3 3 0 010 5.6" />
+                                            <path d="M17.2 14.8c1.9.6 3 2.3 3.3 5.2" />
+                                        </svg>
                                         {UI_STRINGS.sidebar.groupChats}
                                     </div>
                                     {groupChats.map((room) => {
@@ -406,47 +420,53 @@ export default function RoomSidebar({
                                             <button
                                                 key={room.id}
                                                 onClick={() => handleRoomClick(room)}
-                                                className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-stone-50 ${currentRoomId === room.id ? 'bg-blue-50 border-r-2 border-blue-500' : ''
-                                                    }`}
+                                                className={`relative w-full flex items-center gap-3 px-4 py-3 text-left border-b-[1.5px] border-dashed border-pencil/20 transition-colors ${currentRoomId === room.id ? 'wash-yellow' : 'hover:bg-paper-warm'}`}
                                             >
+                                                {currentRoomId === room.id && (
+                                                    <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-pencil" />
+                                                )}
+
                                                 {/* Avatar */}
-                                                <div className="relative">
+                                                <div className="relative shrink-0">
                                                     {room.photo_url ? (
                                                         <img
                                                             src={room.photo_url}
                                                             alt={room.name}
-                                                            className="w-10 h-10 rounded-lg object-cover ring-1 ring-stone-200"
+                                                            className="sketch-avatar h-10 w-10 object-cover"
                                                         />
                                                     ) : (
-                                                        <div className="w-10 h-10 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-medium shrink-0 ring-1 ring-stone-200">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                                <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3.005 3.005 0 013.75-2.906z" />
+                                                        <div className="sketch-avatar h-10 w-10">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                                <circle cx="9" cy="8.5" r="3" />
+                                                                <path d="M3.5 20c.3-3.2 2.4-5.3 5.5-5.3s5.2 2.1 5.5 5.3" />
+                                                                <path d="M15.2 5.8a3 3 0 010 5.6" />
+                                                                <path d="M17.2 14.8c1.9.6 3 2.3 3.3 5.2" />
                                                             </svg>
                                                         </div>
                                                     )}
                                                     {isUnread && (
-                                                        <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-orange-500 rounded-full border-2 border-white" />
+                                                        <div className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full border-[1.5px] border-pencil bg-highlight" />
                                                     )}
                                                 </div>
 
                                                 {/* Room Info */}
                                                 <div className="flex-1 min-w-0 text-left">
                                                     <div className="flex items-center justify-between gap-2">
-                                                        <p className={`text-sm font-medium text-stone-950 truncate ${isUnread ? 'font-bold' : ''}`}>
+                                                        <p className={`font-hand text-xl leading-tight text-pencil truncate ${isUnread ? 'font-bold' : 'font-semibold'}`}>
                                                             {displayNames[room.id] || room.name || UI_STRINGS.sidebar.unnamedGroup}
                                                         </p>
                                                         <div className="flex items-center gap-1">
                                                             {room.last_message_at && (
-                                                                <span className={`text-[10px] whitespace-nowrap ${isUnread ? 'text-blue-600 font-semibold' : 'text-stone-400'}`}>
+                                                                <span className={`font-hand text-base leading-tight whitespace-nowrap ${isUnread ? 'font-bold text-terracotta' : 'text-graphite'}`}>
                                                                     {formatLastMessage(room.last_message_at)}
                                                                 </span>
                                                             )}
                                                         </div>
                                                     </div>
-                                                    <p className={`text-xs truncate mt-0.5 ${isUnread ? 'font-semibold text-stone-800' : 'text-stone-500'}`}>
+                                                    <p className={`text-sm truncate mt-0.5 ${isUnread ? 'font-bold text-pencil' : 'text-pencil-soft'}`}>
                                                         {room.last_message_content ? (
                                                             <>
-                                                                <span className="text-stone-500">{room.last_message_sender}: </span>
+                                                                <span className="text-graphite">{room.last_message_sender}: </span>
                                                                 {room.last_message_content}
                                                             </>
                                                         ) : (
@@ -462,9 +482,10 @@ export default function RoomSidebar({
 
                             {/* Empty State */}
                             {!isSearching && personalChats.length === 0 && groupChats.length === 0 && (
-                                <div className="text-center py-8 px-4">
-                                    <p className="text-sm text-stone-500">{UI_STRINGS.sidebar.noConversations}</p>
-                                    <p className="text-xs text-stone-400 mt-1">{UI_STRINGS.sidebar.noConversationsHint}</p>
+                                <div className="sketch-card-dashed mx-4 mt-4 px-4 py-6 text-center">
+                                    <p className="font-hand text-xl font-bold text-pencil">{UI_STRINGS.sidebar.noConversations}</p>
+                                    <p className="mt-1 font-hand text-lg text-graphite">{UI_STRINGS.sidebar.noConversationsHint}</p>
+                                    <p aria-hidden="true" className="sketch-note hidden md:block mt-3">↑ say hi!</p>
                                 </div>
                             )}
                         </>
@@ -472,13 +493,13 @@ export default function RoomSidebar({
                 </div>
 
                 {/* Create Group Button */}
-                <div className="p-4 border-t border-stone-200 bg-white">
+                <div className="p-4 border-t-2 border-dashed border-pencil/25 bg-paper-warm">
                     <button
                         onClick={() => setIsCreateGroupOpen(true)}
-                        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-200"
+                        className="sketch-btn sketch-btn-primary w-full"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14" />
                         </svg>
                         {UI_STRINGS.sidebar.createGroup}
                     </button>

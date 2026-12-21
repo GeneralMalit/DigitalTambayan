@@ -16,12 +16,17 @@ import { AdminDashboard } from './admin'
 import ImageCropModal from './chat/ImageCropModal'
 import { storageService } from '@/lib/storageService'
 
+type AuthIdentity = {
+    provider?: string
+}
+
 export default function Dashboard() {
     const [profile, setProfile] = useState<Profile | null>(null)
     const [currentRoom, setCurrentRoom] = useState<Room | null>(null)
     const [loading, setLoading] = useState(true)
     const [isSettingsOpen, setIsSettingsOpen] = useState(false)
     const [settingsTab, setSettingsTab] = useState<'admin' | 'password'>('password')
+    const [canChangePassword, setCanChangePassword] = useState(true)
 
     // Members panel state
     const [isMembersOpen, setIsMembersOpen] = useState(false)
@@ -131,8 +136,15 @@ export default function Dashboard() {
                     authService.getCurrentProfile(),
                     adminService.getChatSettings()
                 ])
+                const authUser = await authService.getCurrentUser()
+                const hasEmailIdentity = Boolean(
+                    authUser?.identities?.some((identity: AuthIdentity) => identity.provider === 'email')
+                    || authUser?.app_metadata?.provider === 'email'
+                )
+
                 setProfile(profileData as Profile)
                 setChatSettings(settingsData)
+                setCanChangePassword(hasEmailIdentity)
 
                 // Load the user's rooms and select the first one (or last used)
                 if (profileData) {
@@ -411,27 +423,39 @@ export default function Dashboard() {
     }
 
     if (loading) {
-        return <div className="flex h-full items-center justify-center text-stone-600">Loading your tambayan...</div>
+        return (
+            <div className="paper flex h-full w-full items-center justify-center p-6">
+                <div className="flex flex-col items-center gap-3">
+                    <svg className="w-8 h-8 text-terracotta animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M12 3c4.5.2 8 3.6 8.3 8" />
+                        <path d="M20.5 8.5 20 11.5l-3-.6" />
+                    </svg>
+                    <span className="font-hand text-lg text-graphite">Loading your tambayan...</span>
+                </div>
+            </div>
+        )
     }
 
     // Show initialization error if present
     if (initError) {
         return (
-            <div className="w-full h-screen flex items-center justify-center bg-[#fbfaf7]">
-                <div className="text-center">
-                    <div className="text-6xl mb-4">⚠️</div>
-                    <h2 className="text-xl font-semibold text-stone-950 mb-2">Something went wrong</h2>
-                    <p className="text-stone-600 mb-4">{initError}</p>
+            <div className="paper w-full h-screen flex items-center justify-center p-4">
+                <div className="sketch-card w-full max-w-md text-center p-8">
+                    <div className="text-5xl mb-4" aria-hidden="true">⚠️</div>
+                    <h2 className="text-3xl font-bold text-pencil mb-3">Something went wrong</h2>
+                    <p className="font-hand text-lg text-terracotta wash-terracotta border-2 border-dashed border-terracotta rounded-sketch px-3 py-2 mb-5">
+                        {initError}
+                    </p>
                     <div className="flex items-center justify-center gap-4">
                         <button
                             onClick={() => window.location.reload()}
-                            className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors"
+                            className="sketch-btn sketch-btn-primary"
                         >
                             Retry
                         </button>
                         <button
                             onClick={handleSignOut}
-                            className="px-4 py-2 rounded-md border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 font-medium transition-colors"
+                            className="sketch-btn"
                         >
                             Sign Out
                         </button>
@@ -442,15 +466,15 @@ export default function Dashboard() {
     }
 
     return (
-        <div className="w-full h-full flex flex-col bg-[#fbfaf7] text-stone-950">
+        <div className="w-full h-full flex flex-col paper text-pencil">
             {/* Top Bar */}
-            <div className="w-full px-8 py-5 flex items-center justify-between border-b border-stone-200 bg-white/90 backdrop-blur-md">
+            <div className="w-full px-8 py-4 flex items-center justify-between border-b-2 border-dashed border-pencil/25 bg-paper-warm">
                 <div className="flex items-center gap-4">
-                    <h1 className="text-2xl font-semibold tracking-tight text-stone-950 font-heading">Digital <span className="text-stone-500">Tambayan</span></h1>
+                    <h1 className="text-3xl font-bold tracking-tight text-pencil font-heading">Digital <span className="text-terracotta">Tambayan</span></h1>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3">
                     <div
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-stone-200 bg-white cursor-pointer hover:bg-stone-50 transition-colors group"
+                        className="flex items-center gap-2 px-3 py-1 rounded-sketch-sm border-2 border-pencil bg-paper-warm cursor-pointer shadow-hard-sm hover:shadow-hard-accent hover:-translate-y-0.5 transition-all group"
                         onClick={handleProfilePhotoClick}
                         title="Change profile photo"
                     >
@@ -458,18 +482,18 @@ export default function Dashboard() {
                             <img
                                 src={profile.avatar_url}
                                 alt={profile.username}
-                                className="w-5 h-5 rounded-full object-cover ring-1 ring-blue-200"
+                                className="w-6 h-6 rounded-full object-cover border-2 border-pencil"
                             />
                         ) : (
-                            <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center text-[10px] text-white font-bold ring-1 ring-blue-200">
+                            <div className="w-6 h-6 rounded-full bg-highlight border-2 border-pencil flex items-center justify-center text-xs text-pencil font-hand font-bold">
                                 {profile?.username?.charAt(0).toUpperCase()}
                             </div>
                         )}
-                        <span className="text-sm font-medium text-blue-700 group-hover:text-blue-800 transition-colors">{profile?.username}</span>
+                        <span className="font-hand text-base font-semibold text-pencil group-hover:text-terracotta transition-colors">{profile?.username}</span>
                     </div>
                     <button
                         onClick={() => setIsSettingsOpen(true)}
-                        className="p-2 rounded-md hover:bg-stone-100 text-stone-500 hover:text-stone-950 transition-colors"
+                        className="sketch-btn sketch-btn-ghost sketch-btn-icon"
                         title="Settings"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
@@ -479,7 +503,7 @@ export default function Dashboard() {
                     </button>
                     <button
                         onClick={handleSignOut}
-                        className="text-sm font-medium text-stone-600 hover:text-stone-950 transition-colors"
+                        className="sketch-btn sketch-btn-sm"
                     >
                         Sign Out
                     </button>
@@ -502,11 +526,11 @@ export default function Dashboard() {
                 )}
 
                 {/* Chat Area */}
-                <div className="flex-1 flex flex-col bg-[#fcfbf8]">
+                <div className="flex-1 flex flex-col min-w-0 paper">
                     {currentRoom ? (
                         <>
                             {/* Chat Header */}
-                            <div className="flex items-center justify-between border-b border-stone-200 bg-white/80 px-8 py-5">
+                            <div className="flex items-center justify-between border-b-2 border-dashed border-pencil/25 bg-paper-warm px-8 py-4">
                                 <div className="flex items-center space-x-4">
                                     {(() => {
                                         // For personal chats, try to show the partner's avatar
@@ -519,46 +543,49 @@ export default function Dashboard() {
                                             <img
                                                 src={headerAvatarUrl}
                                                 alt={roomDisplayName}
-                                                className="w-10 h-10 rounded-full object-cover ring-1 ring-stone-200"
+                                                className="w-10 h-10 rounded-full object-cover border-2 border-pencil shadow-hard-sm"
                                             />
                                         ) : (
-                                            <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-medium ring-1 ring-stone-200 ${currentRoom.is_personal ? 'bg-blue-600' : 'bg-[#e35d45]'}`}>
+                                            <div className={`w-10 h-10 rounded-full flex items-center justify-center font-hand text-xl font-bold text-pencil border-2 border-pencil shadow-hard-sm ${currentRoom.is_personal ? 'bg-highlight' : 'wash-terracotta'}`}>
                                                 {roomDisplayName.charAt(0).toUpperCase()}
                                             </div>
                                         );
                                     })()}
                                     <h2
-                                        className="text-xl font-medium text-stone-950 tracking-tight cursor-pointer hover:text-blue-700 transition-colors font-heading"
+                                        className="text-2xl font-bold text-pencil tracking-tight cursor-pointer hover:text-terracotta transition-colors font-heading"
                                         onClick={() => setIsMembersOpen(true)}
                                     >
                                         {currentRoom.is_personal ? (
                                             <>
-                                                <span className="text-stone-500 mr-1">#</span>
+                                                <span className="text-graphite mr-1">#</span>
                                                 {roomDisplayName}
                                             </>
                                         ) : (
                                             <>
-                                                <span className="text-stone-500 mr-1">#</span>
+                                                <span className="text-graphite mr-1">#</span>
                                                 {roomDisplayName}
                                             </>
                                         )}
                                     </h2>
                                     <button
                                         onClick={() => setIsMembersOpen(true)}
-                                        className="text-xs text-stone-500 hover:text-stone-950 transition-colors"
+                                        className="sketch-btn sketch-btn-ghost sketch-btn-icon"
                                         title="View members"
                                     >
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                            <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <circle cx="9" cy="8" r="3.2" />
+                                            <path d="M3.5 19c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5" />
+                                            <path d="M15.5 5.6a3 3 0 0 1 0 5.4" />
+                                            <path d="M17.5 14.3c1.8.7 2.9 2.3 3.2 4.7" />
                                         </svg>
                                     </button>
                                 </div>
                             </div>
 
                             {/* Messages */}
-                            <div className="flex-1 overflow-hidden p-6 min-h-0">
+                            <div className="flex-1 overflow-hidden p-4 md:p-6 min-h-0">
                                 {chatLoading ? (
-                                    <div className="flex items-center justify-center text-stone-500 animate-pulse h-full">
+                                    <div className="flex items-center justify-center font-hand text-lg text-graphite animate-pulse h-full">
                                         Warming up the tambayan...
                                     </div>
                                 ) : (
@@ -576,7 +603,7 @@ export default function Dashboard() {
                             </div>
 
                             {/* Input */}
-                            <div className="border-t border-stone-200 bg-white px-6 pb-6 pt-4">
+                            <div className="border-t-2 border-dashed border-pencil/25 bg-paper-warm px-6 pb-6 pt-4">
                                 <ChatInput
                                     onSend={(content) => handleSendMessage(profile?.id || null, profile?.username || 'Guest', content)}
                                     disabled={chatLoading}
@@ -587,11 +614,16 @@ export default function Dashboard() {
                             </div>
                         </>
                     ) : (
-                        <div className="flex-1 flex items-center justify-center">
-                            <div className="text-center">
-                                <div className="text-5xl mb-4 text-stone-400">#</div>
-                                <h2 className="text-xl font-semibold text-stone-950 mb-2">No conversation selected</h2>
-                                <p className="text-stone-600">Select a chat from the sidebar or create a new group</p>
+                        <div className="flex-1 flex items-center justify-center paper p-6">
+                            <div className="flex flex-col items-center">
+                                <div className="relative text-center sketch-card-dashed px-10 py-8 tilt-left-sm max-w-sm">
+                                    <div className="text-5xl mb-3 text-terracotta font-hand" aria-hidden="true">#</div>
+                                    <h2 className="text-3xl font-bold text-pencil mb-2">No conversation selected</h2>
+                                    <p className="font-sans text-base text-pencil-soft">Select a chat from the sidebar or create a new group</p>
+                                </div>
+                                <span className="sketch-note hidden md:block self-start -mt-1 ml-1" aria-hidden="true">
+                                    {"<- pick a room"}
+                                </span>
                             </div>
                         </div>
                     )}
@@ -601,11 +633,11 @@ export default function Dashboard() {
             {/* Settings Modal */}
             {
                 isSettingsOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/30 backdrop-blur-sm">
-                        <div className="w-full max-w-md space-y-6 rounded-lg border border-stone-200 bg-white p-8 shadow-[0_18px_50px_rgba(80,64,43,0.16)] relative">
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sketch-modal-backdrop">
+                        <div className="sketch-modal w-full max-w-md space-y-6 p-8 relative">
                             <button
                                 onClick={() => setIsSettingsOpen(false)}
-                                className="absolute top-4 right-4 text-stone-500 hover:text-stone-950"
+                                className="sketch-btn sketch-btn-ghost sketch-btn-icon absolute top-4 right-4 p-0"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
@@ -613,31 +645,31 @@ export default function Dashboard() {
                             </button>
 
                             {/* Tab Navigation */}
-                            <div className="flex border-b border-stone-200">
+                            <div className="flex border-b-2 border-dashed border-pencil/25">
                                 {profile?.is_admin && (
                                     <button
                                         onClick={() => setSettingsTab('admin')}
-                                        className={`flex-1 py-3 text-sm font-medium transition-colors relative ${settingsTab === 'admin'
-                                            ? 'text-blue-700'
-                                            : 'text-stone-500 hover:text-stone-800'
+                                        className={`flex-1 py-3 font-hand text-lg font-semibold transition-colors relative ${settingsTab === 'admin'
+                                            ? 'text-terracotta'
+                                            : 'text-graphite hover:text-pencil'
                                             }`}
                                     >
                                         Admin Dashboard
                                         {settingsTab === 'admin' && (
-                                            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />
+                                            <span className="absolute bottom-0 left-2 right-2 h-[3px] rounded-sketch-sm bg-terracotta" />
                                         )}
                                     </button>
                                 )}
                                 <button
                                     onClick={() => setSettingsTab('password')}
-                                    className={`flex-1 py-3 text-sm font-medium transition-colors relative ${settingsTab === 'password'
-                                        ? 'text-blue-700'
-                                        : 'text-stone-500 hover:text-stone-800'
+                                    className={`flex-1 py-3 font-hand text-lg font-semibold transition-colors relative ${settingsTab === 'password'
+                                        ? 'text-terracotta'
+                                        : 'text-graphite hover:text-pencil'
                                         }`}
                                 >
                                     Change Password
                                     {settingsTab === 'password' && (
-                                        <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />
+                                        <span className="absolute bottom-0 left-2 right-2 h-[3px] rounded-sketch-sm bg-terracotta" />
                                     )}
                                 </button>
                             </div>
@@ -653,51 +685,55 @@ export default function Dashboard() {
                                         refreshMessages()
                                     }}
                                 />
+                            ) : !canChangePassword ? (
+                                <div className="sketch-card-dashed p-4 text-base leading-7 text-pencil-soft font-sans">
+                                    This account signs in with GitHub. Password changes are only available for email and password accounts.
+                                </div>
                             ) : (
-                                <form onSubmit={handlePasswordChange} className="space-y-4">
+                                <form onSubmit={handlePasswordChange} className="space-y-5">
                                     {passError && (
-                                        <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-sm">
+                                        <div className="p-3 rounded-sketch wash-terracotta border-2 border-dashed border-terracotta text-terracotta font-hand text-base">
                                             {passError}
                                         </div>
                                     )}
                                     {passSuccess && (
-                                        <div className="p-3 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
+                                        <div className="p-3 rounded-sketch wash-sage border-2 border-dashed border-sage text-sage font-hand text-base">
                                             {passSuccess}
                                         </div>
                                     )}
 
                                     <div className="space-y-1">
-                                        <label className="text-xs font-medium text-stone-700 ml-1">Retype Old Password</label>
+                                        <label className="sketch-label ml-1">Retype Old Password</label>
                                         <input
                                             type="password"
                                             required
                                             value={oldPassword}
                                             onChange={(e) => setOldPassword(e.target.value)}
-                                            className="w-full rounded-md border border-stone-200 bg-white py-2.5 px-4 text-stone-950 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all"
+                                            className="sketch-input"
                                             placeholder="••••••••"
                                         />
                                     </div>
 
                                     <div className="space-y-1">
-                                        <label className="text-xs font-medium text-stone-700 ml-1">Type New Password</label>
+                                        <label className="sketch-label ml-1">Type New Password</label>
                                         <input
                                             type="password"
                                             required
                                             value={newPassword}
                                             onChange={(e) => setNewPassword(e.target.value)}
-                                            className="w-full rounded-md border border-stone-200 bg-white py-2.5 px-4 text-stone-950 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all"
+                                            className="sketch-input"
                                             placeholder="••••••••"
                                         />
                                     </div>
 
                                     <div className="space-y-1">
-                                        <label className="text-xs font-medium text-stone-700 ml-1">Retype New Password</label>
+                                        <label className="sketch-label ml-1">Retype New Password</label>
                                         <input
                                             type="password"
                                             required
                                             value={confirmPassword}
                                             onChange={(e) => setConfirmPassword(e.target.value)}
-                                            className="w-full rounded-md border border-stone-200 bg-white py-2.5 px-4 text-stone-950 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all"
+                                            className="sketch-input"
                                             placeholder="••••••••"
                                         />
                                     </div>
@@ -705,7 +741,7 @@ export default function Dashboard() {
                                     <button
                                         type="submit"
                                         disabled={passLoading}
-                                        className="w-full mt-4 py-3 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors disabled:opacity-50"
+                                        className="sketch-btn sketch-btn-primary w-full mt-4 py-3"
                                     >
                                         {passLoading ? 'Updating...' : 'Update Password'}
                                     </button>

@@ -19,47 +19,32 @@ export default function AdminDashboard({ currentUserId, onRefresh, onMessagesCle
         <div className="space-y-6">
             {/* Header */}
             <div className="text-center">
-                <h3 className="text-xl font-bold text-stone-950">{UI_STRINGS.admin.dashboardTitle}</h3>
-                <p className="text-sm text-stone-500 mt-1">{UI_STRINGS.admin.dashboardSubtitle}</p>
+                <h3 className="font-hand text-3xl font-bold text-pencil">{UI_STRINGS.admin.dashboardTitle}</h3>
+                <p className="mt-1 text-sm text-graphite">{UI_STRINGS.admin.dashboardSubtitle}</p>
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex border-b border-stone-200">
+            <div className="flex gap-2 border-b-2 border-dashed border-pencil/25 pb-2">
                 <button
+                    type="button"
                     onClick={() => setActiveTab('rooms')}
-                    className={`flex-1 py-3 text-sm font-medium transition-colors relative focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset ${activeTab === 'rooms'
-                        ? 'text-blue-700'
-                        : 'text-stone-500 hover:text-stone-900'
-                        }`}
+                    className={`sketch-btn sketch-btn-sm flex-1 ${activeTab === 'rooms' ? 'sketch-btn-primary' : 'sketch-btn-ghost'}`}
                 >
                     {UI_STRINGS.admin.rooms}
-                    {activeTab === 'rooms' && (
-                        <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />
-                    )}
                 </button>
                 <button
+                    type="button"
                     onClick={() => setActiveTab('users')}
-                    className={`flex-1 py-3 text-sm font-medium transition-colors relative focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset ${activeTab === 'users'
-                        ? 'text-blue-700'
-                        : 'text-stone-500 hover:text-stone-900'
-                        }`}
+                    className={`sketch-btn sketch-btn-sm flex-1 ${activeTab === 'users' ? 'sketch-btn-primary' : 'sketch-btn-ghost'}`}
                 >
                     {UI_STRINGS.admin.users}
-                    {activeTab === 'users' && (
-                        <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />
-                    )}
                 </button>
                 <button
+                    type="button"
                     onClick={() => setActiveTab('settings')}
-                    className={`flex-1 py-3 text-sm font-medium transition-colors relative focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset ${activeTab === 'settings'
-                        ? 'text-blue-700'
-                        : 'text-stone-500 hover:text-stone-900'
-                        }`}
+                    className={`sketch-btn sketch-btn-sm flex-1 ${activeTab === 'settings' ? 'sketch-btn-primary' : 'sketch-btn-ghost'}`}
                 >
                     {UI_STRINGS.admin.settings}
-                    {activeTab === 'settings' && (
-                        <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />
-                    )}
                 </button>
             </div>
 

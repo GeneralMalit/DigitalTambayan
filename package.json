@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:preview": "node scripts/dev-preview.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -20,8 +21,8 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10.0.0",
-    "eslint-config-next": "^0.2.4",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "^16.1.6",
     "supabase": "^2.76.14",
     "tailwindcss": "^4",
     "typescript": "^5"
